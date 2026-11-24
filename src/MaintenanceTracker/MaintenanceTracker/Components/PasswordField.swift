@@ -14,6 +14,9 @@ struct PasswordField: View {
     /// .password for signing in, .newPassword for creating one (lets iOS suggest a strong password).
     var contentType: UITextContentType = .password
 
+    /// What VoiceOver calls this field, e.g. "Password" or "Confirm password".
+    var accessibilityName = "Password"
+
     @State private var isShowingPassword = false
 
     var body: some View {
@@ -28,6 +31,7 @@ struct PasswordField: View {
             .textContentType(contentType)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
+            .accessibilityLabel(accessibilityName)
 
             Button {
                 isShowingPassword.toggle()
@@ -35,6 +39,7 @@ struct PasswordField: View {
                 Image(systemName: isShowingPassword ? "eye.slash" : "eye")
                     .foregroundStyle(.secondary)
                     .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isShowingPassword ? "Hide password" : "Show password")

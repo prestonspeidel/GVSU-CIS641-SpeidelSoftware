@@ -2,21 +2,25 @@
 //  MainTabView.swift
 //  MaintenanceTracker
 //
-//  The three tabs shown after signing in. Garage and Upcoming are placeholders
-//  until those screens are built.
+//  The three tabs shown after signing in.
+//
+//  The garage data lives here, so it's created fresh for each signed-in user
+//  and thrown away on sign out.
 //
 
 import SwiftUI
 
 struct MainTabView: View {
+    @State private var garage: GarageStore
+
+    init(garage: GarageStore = GarageStore()) {
+        _garage = State(initialValue: garage)
+    }
+
     var body: some View {
         TabView {
             Tab("Garage", systemImage: "car.2.fill") {
-                ContentUnavailableView(
-                    "Garage",
-                    systemImage: "car.2",
-                    description: Text("Your vehicles will show up here.")
-                )
+                GarageView()
             }
 
             Tab("Upcoming", systemImage: "calendar") {
@@ -31,10 +35,16 @@ struct MainTabView: View {
                 SettingsView()
             }
         }
+        .environment(garage)
+        .task {
+            if garage.loadState == .notLoaded {
+                await garage.load()
+            }
+        }
     }
 }
 
 #Preview {
-    MainTabView()
+    MainTabView(garage: .preview)
         .environment(SessionStore(state: .signedIn(userID: UUID(), email: "preston@example.com")))
 }

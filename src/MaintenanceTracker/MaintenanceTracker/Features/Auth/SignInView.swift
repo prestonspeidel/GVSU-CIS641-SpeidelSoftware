@@ -74,6 +74,7 @@ struct SignInView: View {
         FieldGroup {
             FieldRow(label: "Email") {
                 TextField("Email", text: $email, prompt: Text(verbatim: "you@example.com"))
+                    .accessibilityLabel("Email")
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)

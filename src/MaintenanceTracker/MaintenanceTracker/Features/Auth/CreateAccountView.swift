@@ -88,6 +88,7 @@ struct CreateAccountView: View {
         FieldGroup {
             FieldRow(label: "Email") {
                 TextField("Email", text: $email, prompt: Text(verbatim: "you@example.com"))
+                    .accessibilityLabel("Email")
                     .textContentType(.username)
                     .keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never)
@@ -105,7 +106,7 @@ struct CreateAccountView: View {
             }
             RowDivider()
             FieldRow(label: "Confirm") {
-                PasswordField(placeholder: "Required", text: $confirmation, contentType: .newPassword)
+                PasswordField(placeholder: "Required", text: $confirmation, contentType: .newPassword, accessibilityName: "Confirm password")
                     .submitLabel(.done)
                     .focused($focusedField, equals: .confirmation)
                     .onSubmit { Task { await createAccount() } }

@@ -25,11 +25,11 @@ struct ChangePasswordView: View {
                 VStack(spacing: 20) {
                     FieldGroup {
                         FieldRow(label: "New") {
-                            PasswordField(placeholder: "New password", text: $password, contentType: .newPassword)
+                            PasswordField(placeholder: "New password", text: $password, contentType: .newPassword, accessibilityName: "New password")
                         }
                         RowDivider()
                         FieldRow(label: "Confirm") {
-                            PasswordField(placeholder: "Re-enter password", text: $confirmation, contentType: .newPassword)
+                            PasswordField(placeholder: "Re-enter password", text: $confirmation, contentType: .newPassword, accessibilityName: "Confirm password")
                         }
                     }
 
