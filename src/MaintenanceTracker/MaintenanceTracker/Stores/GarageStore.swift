@@ -123,6 +123,40 @@ final class GarageStore {
         return SaveResult(vehicle: updated, photoUploadFailed: photoUploadFailed)
     }
 
+    func updateReading(of vehicle: Vehicle, to reading: Double) async throws {
+        let updated = try await vehicleRepository.setReading(reading, forVehicleID: vehicle.id)
+        replaceInList(updated)
+    }
+
+    /// Adds a trailer to a boat, named after the boat. The user can rename it with Edit.
+    func addTrailer(to boat: Vehicle) async throws -> Vehicle {
+        let trailer = try await vehicleRepository.insert(.trailer(for: boat))
+        vehicles.append(trailer)
+        return trailer
+    }
+
+    func deleteCounts(for vehicle: Vehicle) async throws -> DeleteCounts {
+        try await vehicleRepository.deleteCounts(forVehicleID: vehicle.id)
+    }
+
+    /// Permanently deletes a vehicle with its trailer, records, reminders and photos.
+    func deleteVehicle(_ vehicle: Vehicle) async throws {
+        var deleted = [vehicle]
+        if let trailer = trailer(for: vehicle) {
+            deleted.append(trailer)
+        }
+
+        // Photos aren't removed by the database, so delete them first.
+        // A photo that fails to delete shouldn't stop the vehicle from being deleted.
+        for photoPath in deleted.compactMap(\.photoPath) {
+            try? await photoStorage.delete(path: photoPath)
+        }
+
+        try await vehicleRepository.delete(id: vehicle.id)
+        let deletedIDs = Set(deleted.map(\.id))
+        vehicles.removeAll { deletedIDs.contains($0.id) }
+    }
+
     /// Archives or restores a vehicle. A boat's trailer goes with it.
     func setArchived(_ archived: Bool, for vehicle: Vehicle) async throws {
         var ids = [vehicle.id]

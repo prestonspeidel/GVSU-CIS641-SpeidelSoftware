@@ -2,20 +2,30 @@
 //  VehicleDetailView.swift
 //  MaintenanceTracker
 //
-//  One vehicle's details. For now this shows its info with Edit and Archive;
-//  the Upcoming and History sections are added with maintenance records and reminders.
+//  One vehicle's detail screen (mockups 5a–5d, 6a–6c, 12a, 12b).
+//  Covers the View Vehicle Details, Edit Vehicle and Delete Vehicle use cases.
+//  Trailers use this same screen, without a reading.
 //
 
 import SwiftUI
 
 struct VehicleDetailView: View {
+    enum Tab: String, CaseIterable {
+        case upcoming = "Upcoming"
+        case history = "History"
+        case info = "Info"
+    }
+
     let vehicleID: UUID
 
     @Environment(GarageStore.self) private var garage
     @Environment(\.dismiss) private var dismiss
 
+    @State private var selectedTab: Tab = .upcoming
     @State private var isEditing = false
+    @State private var isUpdatingReading = false
     @State private var isConfirmingArchive = false
+    @State private var pendingDelete: DeleteCounts?
     @State private var toast: Toast?
     @State private var errorMessage: String?
 
@@ -28,42 +38,53 @@ struct VehicleDetailView: View {
     }
 
     private func details(for vehicle: Vehicle) -> some View {
-        List {
-            Section {
-                header(for: vehicle)
-            }
-            .listRowBackground(Color.clear)
-
-            Section("Info") {
-                InfoRow(label: "Type", value: vehicle.type.displayName)
-                if vehicle.usageUnit != .none {
-                    InfoRow(label: vehicle.usageUnit.readingLabel, value: ReadingFormatter.text(for: vehicle.currentReading, unit: vehicle.usageUnit))
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if vehicle.isTrailer, let boatID = vehicle.parentVehicleID, let boat = garage.vehicle(withID: boatID) {
+                    Text("Garage › \(boat.name) › Trailer")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
-                InfoRow(label: "Year", value: vehicle.year.map(String.init))
-                InfoRow(label: "Make", value: vehicle.make)
-                InfoRow(label: "Model", value: vehicle.model)
-                InfoRow(label: vehicle.type == .boat ? "Hull ID" : "VIN", value: vehicle.identifier)
-                if let trailer = garage.trailer(for: vehicle) {
-                    InfoRow(label: "Trailer", value: trailer.name)
-                }
-            }
 
-            if let notes = vehicle.notes {
-                Section("Notes") {
-                    Text(notes)
-                }
-            }
+                DetailHeader(vehicle: vehicle)
 
-            if let errorMessage {
-                ErrorMessage(text: errorMessage)
-                    .listRowBackground(Color.clear)
+                ReadingCard(vehicle: vehicle) {
+                    isUpdatingReading = true
+                }
+
+                if vehicle.type == .boat {
+                    TrailerCard(trailer: garage.trailer(for: vehicle)) {
+                        Task { await addTrailer(to: vehicle) }
+                    }
+                }
+
+                if let errorMessage {
+                    ErrorMessage(text: errorMessage)
+                }
+
+                Picker("Section", selection: $selectedTab) {
+                    ForEach(Tab.allCases, id: \.self) { tab in
+                        Text(tab.rawValue)
+                    }
+                }
+                .pickerStyle(.segmented)
+
+                tabContent(for: vehicle)
             }
+            .padding(Theme.Spacing.screenEdge)
         }
+        .background(Theme.background)
         .navigationTitle(vehicle.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                actionsMenu(for: vehicle)
+                VehicleActionsMenu(
+                    vehicle: vehicle,
+                    onEdit: { isEditing = true },
+                    onArchive: { isConfirmingArchive = true },
+                    onRestore: { Task { await setArchived(false, vehicle) } },
+                    onDelete: { Task { await askToDelete(vehicle) } }
+                )
             }
         }
         .sheet(isPresented: $isEditing) {
@@ -74,6 +95,11 @@ struct VehicleDetailView: View {
                 }
             }
         }
+        .sheet(isPresented: $isUpdatingReading) {
+            UpdateReadingSheet(vehicle: vehicle) { savedToast in
+                toast = savedToast
+            }
+        }
         .confirmationDialog("Archive \(vehicle.name)?", isPresented: $isConfirmingArchive, titleVisibility: .visible) {
             Button("Archive \(vehicle.name)", role: .destructive) {
                 Task { await setArchived(true, vehicle) }
@@ -81,38 +107,76 @@ struct VehicleDetailView: View {
         } message: {
             Text("It will be hidden but its history is kept. You can restore it from Archived in your Garage.")
         }
+        .alert(deleteTitle(for: vehicle), isPresented: isShowingDeleteAlert, presenting: pendingDelete) { _ in
+            Button(vehicle.isTrailer ? "Remove Trailer" : "Delete \(vehicle.name)", role: .destructive) {
+                Task { await delete(vehicle) }
+            }
+            if !vehicle.isTrailer && !vehicle.isArchived {
+                Button("Archive Instead") {
+                    Task { await setArchived(true, vehicle) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { counts in
+            Text("\(counts.summary) This can't be undone." + (vehicle.isTrailer ? "" : " To keep the history, archive it instead."))
+        }
         .toast($toast)
     }
 
-    private func header(for vehicle: Vehicle) -> some View {
-        VStack(spacing: 8) {
-            VehicleThumbnail(vehicle: vehicle, size: 110, cornerRadius: 28)
-            Text(vehicle.name)
-                .font(.title2.bold())
-            if !vehicle.yearMakeModel.isEmpty {
-                Text(vehicle.yearMakeModel)
-                    .foregroundStyle(.secondary)
-            }
+    @ViewBuilder
+    private func tabContent(for vehicle: Vehicle) -> some View {
+        switch selectedTab {
+        case .upcoming:
+            EmptyTabMessage(
+                systemImage: "calendar.badge.clock",
+                title: "No reminders yet",
+                message: "Scheduled maintenance for \(vehicle.name) will show up here."
+            )
+        case .history:
+            EmptyTabMessage(
+                systemImage: "wrench.and.screwdriver",
+                title: "No service logged yet",
+                message: "Past maintenance for \(vehicle.name) will show up here, newest first."
+            )
+        case .info:
+            VehicleInfoSection(vehicle: vehicle, trailer: garage.trailer(for: vehicle))
         }
-        .frame(maxWidth: .infinity)
     }
 
-    private func actionsMenu(for vehicle: Vehicle) -> some View {
-        Menu {
-            Button("Edit", systemImage: "pencil") {
-                isEditing = true
-            }
-            if vehicle.isArchived {
-                Button("Restore to Garage", systemImage: "arrow.uturn.backward") {
-                    Task { await setArchived(false, vehicle) }
-                }
-            } else {
-                Button("Archive", systemImage: "archivebox") {
-                    isConfirmingArchive = true
+    // MARK: - Actions
+
+    /// True while the delete alert is showing; closing it clears the counts.
+    private var isShowingDeleteAlert: Binding<Bool> {
+        Binding(
+            get: { pendingDelete != nil },
+            set: { isShowing in
+                if !isShowing {
+                    pendingDelete = nil
                 }
             }
-        } label: {
-            Label("More actions", systemImage: "ellipsis")
+        )
+    }
+
+    private func deleteTitle(for vehicle: Vehicle) -> String {
+        vehicle.isTrailer ? "Remove \(vehicle.name)?" : "Delete \(vehicle.name)?"
+    }
+
+    /// Looks up how much will be deleted, then shows the confirmation.
+    private func askToDelete(_ vehicle: Vehicle) async {
+        do {
+            pendingDelete = try await garage.deleteCounts(for: vehicle)
+            errorMessage = nil
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
+        }
+    }
+
+    private func delete(_ vehicle: Vehicle) async {
+        do {
+            try await garage.deleteVehicle(vehicle)
+            dismiss()
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
         }
     }
 
@@ -128,25 +192,30 @@ struct VehicleDetailView: View {
             errorMessage = ErrorMessages.message(for: error)
         }
     }
-}
 
-/// A label and value in the Info list. Rows with no value are left out.
-private struct InfoRow: View {
-    let label: String
-    let value: String?
-
-    var body: some View {
-        if let value, !value.isEmpty {
-            LabeledContent(label, value: value)
-                .textSelection(.enabled)
+    private func addTrailer(to boat: Vehicle) async {
+        do {
+            let trailer = try await garage.addTrailer(to: boat)
+            toast = Toast(title: "Trailer added", subtitle: trailer.name)
+            errorMessage = nil
+        } catch {
+            errorMessage = ErrorMessages.message(for: error)
         }
     }
 }
 
-#Preview {
+#Preview("Boat with trailer") {
     let garage = GarageStore.preview
     return NavigationStack {
         VehicleDetailView(vehicleID: garage.vehicles[2].id)
+    }
+    .environment(garage)
+}
+
+#Preview("Trailer") {
+    let garage = GarageStore.preview
+    return NavigationStack {
+        VehicleDetailView(vehicleID: garage.vehicles[3].id)
     }
     .environment(garage)
 }

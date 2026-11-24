@@ -52,6 +52,34 @@ struct VehicleRepository {
             .value
     }
 
+    func setReading(_ reading: Double, forVehicleID id: UUID) async throws -> Vehicle {
+        let change: [String: Double] = ["current_reading": reading]
+        return try await table
+            .update(change)
+            .eq("id", value: id)
+            .select()
+            .single()
+            .execute()
+            .value
+    }
+
+    /// Deletes the vehicle. The database also removes its trailer, records and reminders.
+    func delete(id: UUID) async throws {
+        try await table
+            .delete()
+            .eq("id", value: id)
+            .execute()
+    }
+
+    /// How many records and reminders deleting this vehicle would remove.
+    func deleteCounts(forVehicleID id: UUID) async throws -> DeleteCounts {
+        let rows: [DeleteCounts] = try await SupabaseService.client
+            .rpc("vehicle_delete_counts", params: ["p_vehicle_id": id])
+            .execute()
+            .value
+        return rows.first ?? DeleteCounts(recordCount: 0, reminderCount: 0, hasTrailer: false)
+    }
+
     /// Archives (or restores) the given vehicles, e.g. a boat together with its trailer.
     func setArchived(_ archived: Bool, vehicleIDs: [UUID]) async throws -> [Vehicle] {
         let change: [String: Date?] = ["archived_at": archived ? Date.now : nil]

@@ -98,7 +98,7 @@ struct GarageView: View {
                     }
                 }
             case .notLoaded, .loading:
-                loadingList
+                LoadingGarageList()
             }
         } else {
             vehicleList
@@ -132,7 +132,9 @@ struct GarageView: View {
                 }
 
                 if !garage.archivedVehicles.isEmpty {
-                    archivedLink
+                    ArchivedRow(count: garage.archivedVehicles.count)
+                        .padding(.horizontal, Theme.Spacing.screenEdge)
+                        .padding(.top, 6)
                 }
             }
             .padding(.bottom, 24)
@@ -165,45 +167,6 @@ struct GarageView: View {
                 Task { await archive(vehicle) }
             }
         }
-    }
-
-    private var archivedLink: some View {
-        NavigationLink {
-            ArchivedListView()
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: "archivebox")
-                    .foregroundStyle(.secondary)
-                Text("Archived")
-                Spacer()
-                Text("\(garage.archivedVehicles.count)")
-                    .foregroundStyle(.secondary)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 18)
-            .frame(minHeight: 52)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.group))
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, Theme.Spacing.screenEdge)
-        .padding(.top, 6)
-    }
-
-    /// Grey placeholder cards shown while the garage loads for the first time (mockup 13a).
-    private var loadingList: some View {
-        ScrollView {
-            VStack(spacing: Theme.Spacing.betweenCards) {
-                ForEach(0..<4, id: \.self) { _ in
-                    VehicleCard(vehicle: .sample())
-                }
-            }
-            .padding(Theme.Spacing.screenEdge)
-            .redacted(reason: .placeholder)
-        }
-        .disabled(true)
-        .accessibilityLabel("Loading vehicles")
     }
 
     @ToolbarContentBuilder
