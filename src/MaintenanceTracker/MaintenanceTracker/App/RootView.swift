@@ -2,29 +2,37 @@
 //  RootView.swift
 //  MaintenanceTracker
 //
-//  First screen of the app. Later this chooses between the sign-in screens
-//  and the main tabs based on whether the user is signed in.
+//  Shows the sign-in screens or the main tabs, depending on whether someone is signed in.
+//  Nothing with user data can be reached without a session (NFR3).
 //
 
 import SwiftUI
 
 struct RootView: View {
+    @Environment(SessionStore.self) private var session
+
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "car.side.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.tint)
-            Text("Logbook")
-                .font(.largeTitle.bold())
-            Text("Every service, for everything you own.")
-                .foregroundStyle(.secondary)
+        switch session.state {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Theme.background)
+        case .signedOut:
+            NavigationStack {
+                SignInView()
+            }
+        case .signedIn:
+            MainTabView()
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.background)
     }
 }
 
-#Preview {
+#Preview("Signed out") {
     RootView()
+        .environment(SessionStore(state: .signedOut))
+}
+
+#Preview("Signed in") {
+    RootView()
+        .environment(SessionStore(state: .signedIn(userID: UUID(), email: "preston@example.com")))
 }

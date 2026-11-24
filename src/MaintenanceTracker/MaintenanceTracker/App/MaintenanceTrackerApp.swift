@@ -9,9 +9,15 @@ import SwiftUI
 
 @main
 struct MaintenanceTrackerApp: App {
+    @State private var session = SessionStore()
+
     var body: some Scene {
         WindowGroup {
             RootView()
+                .environment(session)
+                .task {
+                    await session.listenForChanges()
+                }
         }
     }
 }

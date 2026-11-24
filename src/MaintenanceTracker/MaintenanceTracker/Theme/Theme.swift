@@ -22,6 +22,12 @@ enum Theme {
 
     static let accentTint = Color(.accentTint)
 
+    /// Text and icons on top of the accent color (white in light mode, dark teal in dark mode).
+    static let onAccent = Color(.onAccent)
+
+    /// The Logbook teal used for the app tile. It stays the same in light and dark mode.
+    static let brand = Color(red: 10 / 255, green: 92 / 255, blue: 115 / 255)
+
     // MARK: - Status colors (text color on a matching light background)
 
     static let green = Color(.statusGreen)
