@@ -24,6 +24,7 @@ struct VehicleDetailView: View {
     @State private var selectedTab: Tab = .upcoming
     @State private var isEditing = false
     @State private var isUpdatingReading = false
+    @State private var isLoggingService = false
     @State private var isConfirmingArchive = false
     @State private var pendingDelete: DeleteCounts?
     @State private var toast: Toast?
@@ -48,7 +49,7 @@ struct VehicleDetailView: View {
 
                 DetailHeader(vehicle: vehicle)
 
-                ReadingCard(vehicle: vehicle) {
+                ReadingCard(vehicle: vehicle, spentThisYear: garage.spentThisYear(on: vehicle)) {
                     isUpdatingReading = true
                 }
 
@@ -74,6 +75,16 @@ struct VehicleDetailView: View {
             .padding(Theme.Spacing.screenEdge)
         }
         .background(Theme.background)
+        .safeAreaInset(edge: .bottom) {
+            if !vehicle.isArchived {
+                Button("Log Service", systemImage: "wrench.and.screwdriver") {
+                    isLoggingService = true
+                }
+                .buttonStyle(CapsuleButtonStyle())
+                .padding(.horizontal, Theme.Spacing.screenEdge)
+                .padding(.bottom, 8)
+            }
+        }
         .navigationTitle(vehicle.name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -93,6 +104,13 @@ struct VehicleDetailView: View {
                     isEditing = false
                     toast = savedToast
                 }
+            }
+        }
+        .sheet(isPresented: $isLoggingService) {
+            LogServiceView(vehicle: vehicle) { savedToast in
+                isLoggingService = false
+                selectedTab = .history
+                toast = savedToast
             }
         }
         .sheet(isPresented: $isUpdatingReading) {
@@ -133,13 +151,11 @@ struct VehicleDetailView: View {
                 message: "Scheduled maintenance for \(vehicle.name) will show up here."
             )
         case .history:
-            EmptyTabMessage(
-                systemImage: "wrench.and.screwdriver",
-                title: "No service logged yet",
-                message: "Past maintenance for \(vehicle.name) will show up here, newest first."
-            )
+            HistorySection(vehicle: vehicle) { newToast in
+                toast = newToast
+            }
         case .info:
-            VehicleInfoSection(vehicle: vehicle, trailer: garage.trailer(for: vehicle))
+            VehicleInfoSection(vehicle: vehicle, trailer: garage.trailer(for: vehicle), records: garage.records(for: vehicle))
         }
     }
 

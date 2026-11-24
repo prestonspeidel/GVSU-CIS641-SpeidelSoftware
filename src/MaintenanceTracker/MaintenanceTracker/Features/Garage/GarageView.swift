@@ -17,6 +17,7 @@ struct GarageView: View {
 
     @State private var isAddingVehicle = false
     @State private var editingVehicle: Vehicle?
+    @State private var loggingVehicle: Vehicle?
     @State private var toast: Toast?
     @State private var actionError: String?
 
@@ -33,8 +34,9 @@ struct GarageView: View {
     }
 
     private var shownVehicles: [Vehicle] {
-        GarageSorter(filter: filter, searchText: searchText, sortOrder: sortOrder)
-            .apply(to: garage.activeVehicles)
+        var sorter = GarageSorter(filter: filter, searchText: searchText, sortOrder: sortOrder)
+        sorter.lastServiceDates = garage.lastServiceDates
+        return sorter.apply(to: garage.activeVehicles)
     }
 
     var body: some View {
@@ -57,6 +59,12 @@ struct GarageView: View {
                     isAddingVehicle = false
                     toast = savedToast
                 }
+            }
+        }
+        .sheet(item: $loggingVehicle) { vehicle in
+            LogServiceView(vehicle: vehicle) { savedToast in
+                loggingVehicle = nil
+                toast = savedToast
             }
         }
         .sheet(item: $editingVehicle) { vehicle in
@@ -160,6 +168,9 @@ struct GarageView: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
+            Button("Log Service", systemImage: "wrench.and.screwdriver") {
+                loggingVehicle = vehicle
+            }
             Button("Edit", systemImage: "pencil") {
                 editingVehicle = vehicle
             }

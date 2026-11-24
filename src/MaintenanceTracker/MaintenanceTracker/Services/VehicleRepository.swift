@@ -22,6 +22,15 @@ struct VehicleRepository {
             .value
     }
 
+    func fetch(id: UUID) async throws -> Vehicle {
+        try await table
+            .select()
+            .eq("id", value: id)
+            .single()
+            .execute()
+            .value
+    }
+
     func insert(_ fields: VehicleFields) async throws -> Vehicle {
         try await table
             .insert(fields)

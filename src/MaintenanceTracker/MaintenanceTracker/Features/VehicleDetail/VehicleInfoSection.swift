@@ -11,6 +11,7 @@ import SwiftUI
 struct VehicleInfoSection: View {
     let vehicle: Vehicle
     let trailer: Vehicle?
+    let records: [MaintenanceRecord]
 
     private var rows: [(label: String, value: String)] {
         var rows: [(String, String?)] = [
@@ -27,6 +28,8 @@ struct VehicleInfoSection: View {
             (vehicle.type == .boat ? "Hull ID" : "VIN", vehicle.identifier),
             ("Trailer", trailer?.name),
             ("Added", vehicle.createdAt.formatted(date: .abbreviated, time: .omitted)),
+            ("Services logged", records.isEmpty ? nil : "\(records.count)"),
+            ("Total spent", records.isEmpty ? nil : MoneyFormatter.text(for: records.compactMap(\.cost).reduce(0, +))),
         ]
         return rows.compactMap { label, value in
             guard let value, !value.isEmpty else {
@@ -72,7 +75,7 @@ struct VehicleInfoSection: View {
 
 #Preview {
     ScrollView {
-        VehicleInfoSection(vehicle: .sample(), trailer: nil)
+        VehicleInfoSection(vehicle: .sample(), trailer: nil, records: [.sample()])
             .padding()
     }
     .background(Theme.background)

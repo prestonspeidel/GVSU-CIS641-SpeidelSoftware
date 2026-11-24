@@ -25,6 +25,18 @@ enum ReadingCheck {
         return newReading < oldReading
     }
 
+    /// An earlier service that recorded a higher reading than this one, which usually means a typo.
+    /// For example, logging 80,000 mi on Jul 1 when Jun 12 was already 82,500 mi.
+    static func earlierRecordWithHigherReading(
+        than reading: Double,
+        on serviceDate: String,
+        in records: [MaintenanceRecord]
+    ) -> MaintenanceRecord? {
+        records
+            .filter { $0.serviceDate < serviceDate && ($0.reading ?? 0) > reading }
+            .max { $0.serviceDate < $1.serviceDate }
+    }
+
     static func isBigJump(from oldReading: Double?, to newReading: Double, unit: UsageUnit) -> Bool {
         guard let oldReading else {
             return false

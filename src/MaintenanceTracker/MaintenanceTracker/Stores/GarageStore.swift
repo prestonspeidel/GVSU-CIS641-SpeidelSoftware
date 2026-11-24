@@ -2,8 +2,8 @@
 //  GarageStore.swift
 //  MaintenanceTracker
 //
-//  Holds the signed-in user's vehicles in memory. Screens read from here and call its
-//  methods to make changes; it's the only place that saves vehicle data.
+//  Holds the signed-in user's vehicles and service records in memory. Screens read from here and call its
+//  methods to make changes; it's the only place that saves data.
 //
 //  Changes go to Supabase first. Only after Supabase accepts them is the local list updated,
 //  so the screen never shows something that wasn't saved.
@@ -35,14 +35,17 @@ final class GarageStore {
     }
 
     private(set) var vehicles: [Vehicle]
+    private(set) var records: [MaintenanceRecord]
     private(set) var loadState: LoadState
 
     private var photoURLs: [String: CachedPhotoURL] = [:]
     private let vehicleRepository = VehicleRepository()
+    private let recordRepository = RecordRepository()
     private let photoStorage = PhotoStorage()
 
-    init(vehicles: [Vehicle] = [], loadState: LoadState = .notLoaded) {
+    init(vehicles: [Vehicle] = [], records: [MaintenanceRecord] = [], loadState: LoadState = .notLoaded) {
         self.vehicles = vehicles
+        self.records = records
         self.loadState = loadState
     }
 
@@ -72,11 +75,88 @@ final class GarageStore {
         }
 
         do {
-            vehicles = try await vehicleRepository.fetchAll()
+            // Load both at the same time to keep startup fast (NFR2).
+            async let loadedVehicles = vehicleRepository.fetchAll()
+            async let loadedRecords = recordRepository.fetchAll()
+            vehicles = try await loadedVehicles
+            records = try await loadedRecords
             loadState = .loaded
         } catch {
             loadState = .failed(ErrorMessages.message(for: error))
         }
+    }
+
+    // MARK: - Service records
+
+    /// A vehicle's own service history (not its trailer's).
+    func records(for vehicle: Vehicle) -> [MaintenanceRecord] {
+        records.filter { $0.vehicleID == vehicle.id }
+    }
+
+    /// What was spent on a vehicle this calendar year, including its trailer.
+    func spentThisYear(on vehicle: Vehicle) -> Decimal {
+        let thisYear = String(ServiceDate.string(from: .now).prefix(4))
+        var relevant = records(for: vehicle)
+        if let trailer = trailer(for: vehicle) {
+            relevant += records(for: trailer)
+        }
+        return HistoryGrouping.total(of: relevant, inYear: thisYear)
+    }
+
+    /// The most recent service date for each vehicle, used by the Recently Serviced sort.
+    var lastServiceDates: [UUID: Date] {
+        var dates: [UUID: Date] = [:]
+        for record in records {
+            guard let date = ServiceDate.date(from: record.serviceDate) else {
+                continue
+            }
+            if date > dates[record.vehicleID] ?? .distantPast {
+                dates[record.vehicleID] = date
+            }
+        }
+        return dates
+    }
+
+    func logService(_ fields: RecordFields) async throws -> MaintenanceRecord {
+        let record = try await recordRepository.insert(fields)
+        records.append(record)
+        // The database raises the vehicle's reading when the service reading is higher.
+        try await refreshVehicle(id: record.vehicleID)
+        return record
+    }
+
+    func updateRecord(_ record: MaintenanceRecord, with fields: RecordFields) async throws {
+        let updated = try await recordRepository.update(id: record.id, with: fields)
+        if let index = records.firstIndex(where: { $0.id == record.id }) {
+            records[index] = updated
+        }
+        try await refreshVehicle(id: record.vehicleID)
+    }
+
+    func deleteRecord(_ record: MaintenanceRecord) async throws {
+        try await recordRepository.delete(id: record.id)
+        records.removeAll { $0.id == record.id }
+    }
+
+    /// Undo for a service that was just logged: deletes it, and puts the vehicle's
+    /// reading back if logging the service had raised it.
+    func undoLogService(_ record: MaintenanceRecord, previousReading: Double?) async throws {
+        try await deleteRecord(record)
+
+        guard let previousReading,
+              let vehicle = vehicle(withID: record.vehicleID),
+              let recordReading = record.reading,
+              vehicle.currentReading == recordReading,
+              previousReading < recordReading
+        else {
+            return
+        }
+        try await updateReading(of: vehicle, to: previousReading)
+    }
+
+    private func refreshVehicle(id: UUID) async throws {
+        let fresh = try await vehicleRepository.fetch(id: id)
+        replaceInList(fresh)
     }
 
     // MARK: - Adding and editing
@@ -155,6 +235,7 @@ final class GarageStore {
         try await vehicleRepository.delete(id: vehicle.id)
         let deletedIDs = Set(deleted.map(\.id))
         vehicles.removeAll { deletedIDs.contains($0.id) }
+        records.removeAll { deletedIDs.contains($0.vehicleID) }
     }
 
     /// Archives or restores a vehicle. A boat's trailer goes with it.
@@ -214,15 +295,22 @@ final class GarageStore {
 extension GarageStore {
     /// A store filled with the mockup vehicles, for previews.
     static var preview: GarageStore {
+        let dailyDriver = Vehicle.sample()
         let boat = Vehicle.sample(name: "Pontoon", type: .boat, unit: .hours, reading: 420, year: 2020, make: "Bennington", model: "Pontoon", colorHex: "#0A5C73")
         return GarageStore(
             vehicles: [
                 .sample(name: "Truck", type: .truck, reading: 41020, year: 2021, make: "Ford", model: "F-150", colorHex: "#2F5DA8"),
-                .sample(),
+                dailyDriver,
                 boat,
                 .sample(name: "Pontoon Trailer", type: .trailer, unit: .none, reading: nil, year: 2020, make: "Bunk Trailer", model: nil, parentVehicleID: boat.id),
                 .sample(name: "Bike", type: .motorcycle, reading: 6300, year: 2019, make: "Honda", model: "Rebel", colorHex: "#C4561A"),
                 .sample(name: "Old Camry", type: .car, reading: 190_000, year: 2008, make: "Toyota", model: "Camry", archived: true),
+            ],
+            records: [
+                .sample(vehicleID: dailyDriver.id),
+                .sample(vehicleID: dailyDriver.id, title: "Front Brakes", serviceDate: "2026-03-03", reading: 79_980, cost: 575, notes: "Pads and rotors, done at the dealer. Squeal gone."),
+                .sample(vehicleID: dailyDriver.id, serviceDate: "2025-12-14", reading: 79_600, cost: 62, notes: nil),
+                .sample(vehicleID: boat.id, title: "Engine Oil Change", serviceDate: "2026-05-20", reading: 390, cost: 120, notes: nil),
             ],
             loadState: .loaded
         )

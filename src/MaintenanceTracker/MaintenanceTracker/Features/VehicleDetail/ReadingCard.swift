@@ -4,27 +4,50 @@
 //
 //  The vehicle's current mileage or engine hours in large text, with an Update button.
 //  Trailers don't have a reading, so they get a short note instead.
+//  Both show how much was spent this year.
 //
 
 import SwiftUI
 
 struct ReadingCard: View {
     let vehicle: Vehicle
+    let spentThisYear: Decimal
     let onUpdate: () -> Void
 
     var body: some View {
-        if vehicle.isTrailer {
-            trailerNote
-        } else {
-            readingCard
+        VStack(spacing: 0) {
+            if vehicle.isTrailer {
+                trailerNote
+            } else {
+                readingRow
+            }
+            Divider()
+                .padding(.horizontal, 18)
+            spentRow
         }
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
+    }
+
+    private var spentRow: some View {
+        HStack {
+            Text("Spent this year")
+                .foregroundStyle(.secondary)
+            Spacer()
+            Text(MoneyFormatter.shortText(for: spentThisYear))
+                .fontWeight(.semibold)
+                .monospacedDigit()
+        }
+        .font(.subheadline)
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
     }
 
     private var label: String {
         vehicle.usageUnit == .hours ? "Engine Hours" : "Odometer"
     }
 
-    private var readingCard: some View {
+    private var readingRow: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label)
@@ -56,7 +79,6 @@ struct ReadingCard: View {
             .accessibilityLabel("Update \(label.lowercased())")
         }
         .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
     }
 
     private var trailerNote: some View {
@@ -74,15 +96,14 @@ struct ReadingCard: View {
             Spacer(minLength: 0)
         }
         .padding(18)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: Theme.Radius.card))
         .accessibilityElement(children: .combine)
     }
 }
 
 #Preview {
     VStack(spacing: 12) {
-        ReadingCard(vehicle: .sample(), onUpdate: {})
-        ReadingCard(vehicle: .sample(name: "Pontoon Trailer", type: .trailer, unit: .none, reading: nil), onUpdate: {})
+        ReadingCard(vehicle: .sample(), spentThisYear: 640, onUpdate: {})
+        ReadingCard(vehicle: .sample(name: "Pontoon Trailer", type: .trailer, unit: .none, reading: nil), spentThisYear: 85, onUpdate: {})
     }
     .padding()
     .background(Theme.background)
