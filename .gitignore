@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Xcode user settings and build output
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+DerivedData/
+build/
+
+# Supabase keys (copy Secrets.example.xcconfig to create this file)
+src/MaintenanceTracker/Config/Secrets.xcconfig
+
+# Supabase CLI local files
+supabase/.temp/
+supabase/.branches/
+.env
+backup.sql

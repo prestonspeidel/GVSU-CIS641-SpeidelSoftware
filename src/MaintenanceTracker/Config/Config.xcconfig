@@ -1,0 +1,7 @@
+// Build settings shared by every configuration of the app target.
+//
+// Supabase keys live in Secrets.xcconfig, which is not committed.
+// To set it up, copy Secrets.example.xcconfig to Secrets.xcconfig and fill in your project's values.
+// The "?" makes the include optional so the project still builds (for example on CI) without it.
+
+#include? "Secrets.xcconfig"
