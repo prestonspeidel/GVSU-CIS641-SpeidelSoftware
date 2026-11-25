@@ -2,8 +2,8 @@
 //  VehicleCard.swift
 //  MaintenanceTracker
 //
-//  One vehicle in the Garage list: picture, name, reading, and year/make/model.
-//  The reminder status pill gets added here once reminders are built.
+//  One vehicle in the Garage list: picture, name, reading, year/make/model,
+//  and a pill summarizing its reminders ("2 overdue", "All caught up").
 //
 
 import SwiftUI
@@ -11,6 +11,7 @@ import SwiftUI
 struct VehicleCard: View {
     let vehicle: Vehicle
     var hasTrailer = false
+    var statusSummary: VehicleStatusSummary?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -34,6 +35,11 @@ struct VehicleCard: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
+
+                if let statusSummary {
+                    StatusPill(text: statusSummary.text, status: statusSummary.status)
+                        .padding(.top, 6)
+                }
             }
         }
         .padding(14)
@@ -50,6 +56,7 @@ struct VehicleCard: View {
             hasTrailer ? "with trailer" : "",
             vehicle.yearMakeModel,
             ReadingFormatter.text(for: vehicle.currentReading, unit: vehicle.usageUnit),
+            statusSummary?.text ?? "",
         ]
         return parts.filter { !$0.isEmpty }.joined(separator: ", ")
     }
@@ -69,7 +76,7 @@ private struct TrailerTag: View {
 
 #Preview {
     VStack(spacing: 10) {
-        VehicleCard(vehicle: .sample(name: "Truck", type: .truck, reading: 41020, year: 2021, make: "Ford", model: "F-150", colorHex: "#2F5DA8"))
+        VehicleCard(vehicle: .sample(name: "Truck", type: .truck, reading: 41020, year: 2021, make: "Ford", model: "F-150", colorHex: "#2F5DA8"), statusSummary: VehicleStatusSummary(text: "2 overdue", status: .overdue))
         VehicleCard(vehicle: .sample(name: "Pontoon", type: .boat, unit: .hours, reading: 420, year: 2020, make: "Bennington", model: "Pontoon"), hasTrailer: true)
     }
     .padding()

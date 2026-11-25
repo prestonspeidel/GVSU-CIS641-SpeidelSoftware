@@ -2,9 +2,11 @@
 //  LogServiceView.swift
 //  MaintenanceTracker
 //
-//  Log a service (mockup 8a), or edit one from History. Covers the Add, Edit and Delete
-//  Maintenance Record use cases. The date starts as today and the reading as the
-//  vehicle's current reading, so most services only need a title and a cost.
+//  Log a service (mockup 8a), edit one from History, or complete a reminder (mockup 8b).
+//  Covers the Add, Edit and Delete Maintenance Record and Mark Maintenance Complete use cases.
+//
+//  The date starts as today and the reading as the vehicle's current reading, so most
+//  services only need a title and a cost.
 //
 
 import SwiftUI
@@ -13,36 +15,57 @@ struct LogServiceView: View {
     enum Mode {
         case add
         case edit(MaintenanceRecord)
+        case complete(MaintenanceReminder)
     }
 
     let vehicle: Vehicle
     let mode: Mode
-    /// Called after saving or deleting. Whoever opened the sheet closes it and shows the toast.
+    /// Called when the sheet is done. Whoever opened it closes it and shows the toast.
     let onFinished: (Toast) -> Void
 
     @Environment(GarageStore.self) private var garage
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: RecordDraft
+    @State private var originalDraft: RecordDraft
+    @State private var wasFilledIn = false
+    @State private var completesMatchingReminder = true
+    @State private var remindNextTime = false
+    @State private var nextDueDate = Calendar.current.date(byAdding: .month, value: 6, to: .now) ?? .now
+    @State private var nextDueReadingText = ""
+    @State private var nextReminderOffer: NextReminderOffer?
     @State private var isSaving = false
     @State private var errorMessage: String?
     @State private var isConfirmingDiscard = false
     @State private var isConfirmingDelete = false
 
-    private let originalDraft: RecordDraft
+    /// The "Schedule next?" question shown after completing a repeating reminder (mockup 8c).
+    struct NextReminderOffer {
+        let completedReminder: MaintenanceReminder
+        let plan: NextReminderPlanner.Plan
+        let toast: Toast
+    }
 
     init(vehicle: Vehicle, mode: Mode = .add, onFinished: @escaping (Toast) -> Void) {
         self.vehicle = vehicle
         self.mode = mode
         self.onFinished = onFinished
 
-        let startingDraft = switch mode {
-        case .add: RecordDraft(vehicle: vehicle)
-        case .edit(let record): RecordDraft(record: record, vehicle: vehicle)
+        var startingDraft: RecordDraft
+        switch mode {
+        case .add:
+            startingDraft = RecordDraft(vehicle: vehicle)
+        case .edit(let record):
+            startingDraft = RecordDraft(record: record, vehicle: vehicle)
+        case .complete(let reminder):
+            startingDraft = RecordDraft(vehicle: vehicle)
+            startingDraft.title = reminder.title
         }
-        originalDraft = startingDraft
         _draft = State(initialValue: startingDraft)
+        _originalDraft = State(initialValue: startingDraft)
     }
+
+    // MARK: - What this sheet is doing
 
     private var existingRecord: MaintenanceRecord? {
         if case .edit(let record) = mode {
@@ -51,24 +74,71 @@ struct LogServiceView: View {
         return nil
     }
 
-    private var hasChanges: Bool {
-        draft != originalDraft
+    /// An open reminder with the same title as what's being logged.
+    private var matchingReminder: MaintenanceReminder? {
+        guard case .add = mode else {
+            return nil
+        }
+        return garage.openReminder(titled: draft.title, for: vehicle)
     }
 
-    private var recentTitles: [String] {
-        RecentTitles.titles(from: garage.records(for: vehicle))
+    /// The reminder that saving will mark complete, if any.
+    private var reminderToComplete: MaintenanceReminder? {
+        switch mode {
+        case .complete(let reminder): reminder
+        case .add: completesMatchingReminder ? matchingReminder : nil
+        case .edit: nil
+        }
     }
+
+    private var hasChanges: Bool {
+        draft != originalDraft || remindNextTime
+    }
+
+    private var nextDueReadingIsValid: Bool {
+        nextDueReadingText.isEmpty || (NumberInput.parse(nextDueReadingText) ?? -1) > 0
+    }
+
+    private var canSave: Bool {
+        guard draft.isValid else {
+            return false
+        }
+        if existingRecord != nil {
+            return hasChanges
+        }
+        return !remindNextTime || nextDueReadingIsValid
+    }
+
+    private var title: String {
+        switch mode {
+        case .add: "Log Service"
+        case .edit: "Edit Service"
+        case .complete(let reminder): "Complete: \(reminder.title)"
+        }
+    }
+
+    // MARK: - Body
 
     var body: some View {
         NavigationStack {
             Form {
-                titleSection
-                detailsSection
-                Section("Notes") {
-                    TextField("Brand, part numbers, shop…", text: $draft.notes, axis: .vertical)
-                        .lineLimit(3...8)
-                        .accessibilityLabel("Notes")
+                if case .complete(let reminder) = mode {
+                    CompletingReminderSection(reminder: reminder, unit: vehicle.usageUnit, wasFilledIn: wasFilledIn)
                 }
+                RecordFormSections(draft: $draft, vehicle: vehicle, existingRecord: existingRecord)
+
+                if let matchingReminder {
+                    Section {
+                        Toggle("Mark \u{201C}\(matchingReminder.title)\u{201D} reminder complete", isOn: $completesMatchingReminder)
+                    } footer: {
+                        Text("It was due \(ReminderText.description(for: matchingReminder, unit: vehicle.usageUnit)).")
+                    }
+                }
+
+                if case .add = mode, reminderToComplete == nil {
+                    NextServiceSection(isOn: $remindNextTime, dueDate: $nextDueDate, dueReadingText: $nextDueReadingText, vehicle: vehicle)
+                }
+
                 if let errorMessage {
                     Section {
                         ErrorMessage(text: errorMessage)
@@ -86,6 +156,7 @@ struct LogServiceView: View {
             .toolbar { toolbarContent }
             .interactiveDismissDisabled(hasChanges || isSaving)
             .disabled(isSaving)
+            .onAppear(perform: fillInFromLastTime)
             .confirmationDialog("Discard changes?", isPresented: $isConfirmingDiscard, titleVisibility: .visible) {
                 Button("Discard Changes", role: .destructive) {
                     dismiss()
@@ -97,66 +168,16 @@ struct LogServiceView: View {
                     Task { await deleteRecord() }
                 }
             }
-        }
-    }
-
-    // MARK: - Sections
-
-    private var titleSection: some View {
-        Section {
-            TextField("What did you do?", text: $draft.title)
-                .accessibilityLabel("Title")
-            if !recentTitles.isEmpty {
-                TitleChips(titles: recentTitles, selection: $draft.title)
-            }
-        } header: {
-            Text("Title")
-        } footer: {
-            if !draft.title.isEmpty, let titleError = draft.titleError {
-                Text(titleError)
-                    .foregroundStyle(Theme.red)
-            }
-        }
-    }
-
-    private var detailsSection: some View {
-        Section {
-            DatePicker("Date", selection: $draft.date, in: ...Date.now, displayedComponents: .date)
-
-            if draft.tracksReading {
-                LabeledContent(vehicle.usageUnit == .hours ? "Engine Hours" : "Mileage") {
-                    HStack(spacing: 4) {
-                        TextField("Optional", text: $draft.readingText)
-                            .keyboardType(.decimalPad)
-                            .multilineTextAlignment(.trailing)
-                        Text(vehicle.usageUnit.abbreviation)
-                            .foregroundStyle(.secondary)
-                    }
+            .alert(nextReminderQuestion, isPresented: isOfferingNextReminder, presenting: nextReminderOffer) { offer in
+                Button("Schedule") {
+                    Task { await scheduleNext(offer) }
                 }
+                Button("Not Now", role: .cancel) {
+                    onFinished(offer.toast)
+                }
+            } message: { offer in
+                Text(nextReminderMessage(for: offer))
             }
-
-            LabeledContent("Cost") {
-                TextField("0.00", text: $draft.costText)
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-            }
-        } footer: {
-            detailsFooter
-        }
-    }
-
-    @ViewBuilder
-    private var detailsFooter: some View {
-        if let readingError = draft.readingError {
-            Text(readingError)
-                .foregroundStyle(Theme.red)
-        } else if let costError = draft.costError {
-            Text(costError)
-                .foregroundStyle(Theme.red)
-        } else if let earlierRecord = earlierRecordWithHigherReading {
-            let earlierReading = ReadingFormatter.text(for: earlierRecord.reading, unit: vehicle.usageUnit)
-            Text("Lower than the \(earlierReading) logged on \(ServiceDate.displayText(for: earlierRecord.serviceDate)). Check for a typo.")
-                .foregroundStyle(Theme.orange)
         }
     }
 
@@ -164,7 +185,7 @@ struct LogServiceView: View {
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .principal) {
             VStack(spacing: 0) {
-                Text(existingRecord == nil ? "Log Service" : "Edit Service")
+                Text(title)
                     .font(.headline)
                 Text(vehicle.name)
                     .font(.caption)
@@ -184,30 +205,30 @@ struct LogServiceView: View {
             if isSaving {
                 ProgressView()
             } else {
-                Button("Save") {
+                Button(reminderToComplete == nil ? "Save" : "Complete") {
                     Task { await save() }
                 }
-                .disabled(!draft.isValid || (existingRecord != nil && !hasChanges))
+                .disabled(!canSave)
             }
         }
     }
 
-    // MARK: - Saving
+    // MARK: - Actions
 
-    private var earlierRecordWithHigherReading: MaintenanceRecord? {
-        guard let reading = draft.reading else {
-            return nil
+    /// When completing a reminder, copy the cost and notes from the last time it was done.
+    private func fillInFromLastTime() {
+        guard case .complete(let reminder) = mode, !wasFilledIn,
+              let lastRecord = RecordDraft.lastRecord(titled: reminder.title, in: garage.records(for: vehicle))
+        else {
+            return
         }
-        let otherRecords = garage.records(for: vehicle).filter { $0.id != existingRecord?.id }
-        return ReadingCheck.earlierRecordWithHigherReading(
-            than: reading,
-            on: ServiceDate.string(from: draft.date),
-            in: otherRecords
-        )
+        draft.fillIn(from: lastRecord)
+        originalDraft = draft
+        wasFilledIn = true
     }
 
     private func save() async {
-        guard draft.isValid else {
+        guard canSave else {
             return
         }
         isSaving = true
@@ -218,18 +239,52 @@ struct LogServiceView: View {
             if let existingRecord {
                 try await garage.updateRecord(existingRecord, with: fields)
                 onFinished(Toast(title: "Changes saved", subtitle: fields.title))
+            } else if let reminder = reminderToComplete {
+                try await complete(reminder, with: fields)
             } else {
-                let readingBefore = vehicle.currentReading
-                let record = try await garage.logService(fields)
-                onFinished(Toast(title: "Service logged", subtitle: "\(record.title) · \(vehicle.name)") { [garage] in
-                    Task { try? await garage.undoLogService(record, previousReading: readingBefore) }
-                })
+                try await logNewService(fields)
             }
         } catch {
             // Keep the sheet open with everything the user typed.
             errorMessage = ErrorMessages.message(for: error)
             isSaving = false
         }
+    }
+
+    private func complete(_ reminder: MaintenanceReminder, with fields: RecordFields) async throws {
+        let record = try await garage.completeReminder(reminder, with: fields)
+        let toast = Toast(title: "Marked complete", subtitle: "\(record.title) · \(vehicle.name)")
+
+        guard reminder.repeats else {
+            onFinished(toast)
+            return
+        }
+        let plan = NextReminderPlanner.plan(
+            for: reminder,
+            serviceDate: record.serviceDate,
+            serviceReading: record.reading ?? vehicle.currentReading,
+            unit: vehicle.usageUnit
+        )
+        nextReminderOffer = NextReminderOffer(completedReminder: reminder, plan: plan, toast: toast)
+    }
+
+    private func logNewService(_ fields: RecordFields) async throws {
+        let readingBefore = vehicle.currentReading
+        let record = try await garage.logService(fields)
+
+        if remindNextTime {
+            let nextReminder = ReminderFields(
+                vehicleID: vehicle.id,
+                title: fields.title,
+                dueDate: ServiceDate.string(from: nextDueDate),
+                dueReading: NumberInput.parse(nextDueReadingText)
+            )
+            try await garage.addReminder(nextReminder)
+        }
+
+        onFinished(Toast(title: "Service logged", subtitle: "\(record.title) · \(vehicle.name)") { [garage] in
+            Task { try? await garage.undoLogService(record, previousReading: readingBefore) }
+        })
     }
 
     private func deleteRecord() async {
@@ -245,10 +300,62 @@ struct LogServiceView: View {
             isSaving = false
         }
     }
+
+    // MARK: - Schedule next
+
+    private var isOfferingNextReminder: Binding<Bool> {
+        Binding(
+            get: { nextReminderOffer != nil },
+            set: { isShowing in
+                if !isShowing {
+                    nextReminderOffer = nil
+                }
+            }
+        )
+    }
+
+    private var nextReminderQuestion: String {
+        guard let reminder = nextReminderOffer?.completedReminder else {
+            return ""
+        }
+        return "Schedule next \(reminder.title.lowercased())?"
+    }
+
+    /// "Apr 23 or 90,200 mi, whichever first. Based on your interval: every 6 mo or 5,000 mi."
+    private func nextReminderMessage(for offer: NextReminderOffer) -> String {
+        var next = offer.completedReminder
+        next.dueDate = offer.plan.dueDate
+        next.dueReading = offer.plan.dueReading
+        next.repeatMonths = nil
+        next.repeatReading = nil
+
+        let when = ReminderText.description(for: next, unit: vehicle.usageUnit)
+        let interval = ReminderText.repeatText(for: offer.completedReminder, unit: vehicle.usageUnit)?
+            .replacingOccurrences(of: "repeats ", with: "") ?? ""
+        return "\(when). Based on your interval: \(interval)."
+    }
+
+    private func scheduleNext(_ offer: NextReminderOffer) async {
+        do {
+            try await garage.scheduleNext(after: offer.completedReminder, plan: offer.plan)
+            var toast = offer.toast
+            toast.subtitle = "Next \(offer.completedReminder.title.lowercased()) scheduled"
+            onFinished(toast)
+        } catch {
+            errorMessage = "Marked complete, but the next reminder couldn't be scheduled. Add it from Upcoming."
+            isSaving = false
+        }
+    }
 }
 
 #Preview("Log Service") {
     let garage = GarageStore.preview
     return LogServiceView(vehicle: garage.vehicles[1], onFinished: { _ in })
+        .environment(garage)
+}
+
+#Preview("Complete") {
+    let garage = GarageStore.preview
+    return LogServiceView(vehicle: garage.vehicles[1], mode: .complete(garage.reminders[0]), onFinished: { _ in })
         .environment(garage)
 }

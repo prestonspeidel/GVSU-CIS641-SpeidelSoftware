@@ -36,6 +36,7 @@ struct GarageView: View {
     private var shownVehicles: [Vehicle] {
         var sorter = GarageSorter(filter: filter, searchText: searchText, sortOrder: sortOrder)
         sorter.lastServiceDates = garage.lastServiceDates
+        sorter.urgency = garage.urgencyByVehicle
         return sorter.apply(to: garage.activeVehicles)
     }
 
@@ -164,7 +165,7 @@ struct GarageView: View {
 
     private func vehicleLink(for vehicle: Vehicle) -> some View {
         NavigationLink(value: vehicle.id) {
-            VehicleCard(vehicle: vehicle, hasTrailer: garage.trailer(for: vehicle) != nil)
+            VehicleCard(vehicle: vehicle, hasTrailer: garage.trailer(for: vehicle) != nil, statusSummary: garage.statusSummary(for: vehicle))
         }
         .buttonStyle(.plain)
         .contextMenu {

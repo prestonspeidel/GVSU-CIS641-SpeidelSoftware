@@ -36,6 +36,20 @@ struct RecordDraft: Equatable {
         notes = record.notes ?? ""
     }
 
+    /// Copies the cost and notes from the last time this service was done,
+    /// since things like oil type and price rarely change.
+    mutating func fillIn(from lastRecord: MaintenanceRecord) {
+        costText = lastRecord.cost.map { "\($0)" } ?? ""
+        notes = lastRecord.notes ?? ""
+    }
+
+    /// The most recent service with this title (ignoring capitals), if there is one.
+    static func lastRecord(titled title: String, in records: [MaintenanceRecord]) -> MaintenanceRecord? {
+        records
+            .filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
+            .max { $0.serviceDate < $1.serviceDate }
+    }
+
     // MARK: - Validation
 
     var titleError: String? {

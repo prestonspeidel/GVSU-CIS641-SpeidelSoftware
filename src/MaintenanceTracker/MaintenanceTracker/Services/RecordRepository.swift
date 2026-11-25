@@ -22,6 +22,15 @@ struct RecordRepository {
             .value
     }
 
+    func fetch(id: UUID) async throws -> MaintenanceRecord {
+        try await table
+            .select()
+            .eq("id", value: id)
+            .single()
+            .execute()
+            .value
+    }
+
     func insert(_ fields: RecordFields) async throws -> MaintenanceRecord {
         try await table
             .insert(fields)

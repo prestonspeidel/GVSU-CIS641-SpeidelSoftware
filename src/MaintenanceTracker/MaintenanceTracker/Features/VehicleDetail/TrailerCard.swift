@@ -10,12 +10,14 @@ import SwiftUI
 
 struct TrailerCard: View {
     let trailer: Vehicle?
+    /// e.g. "2 reminders · Next: Bearing Grease, Apr 1"
+    var reminderSummary: String?
     let onAddTrailer: () -> Void
 
     var body: some View {
         if let trailer {
             NavigationLink(value: trailer.id) {
-                row(title: "Trailer", subtitle: trailer.name, icon: VehicleSymbol.trailer.image, showsChevron: true)
+                row(title: trailer.name, subtitle: reminderSummary ?? "No reminders yet", icon: VehicleSymbol.trailer.image, showsChevron: true)
             }
             .buttonStyle(.plain)
         } else {

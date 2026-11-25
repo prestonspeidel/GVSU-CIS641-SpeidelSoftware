@@ -24,12 +24,9 @@ struct MainTabView: View {
             }
 
             Tab("Upcoming", systemImage: "calendar") {
-                ContentUnavailableView(
-                    "Upcoming",
-                    systemImage: "calendar",
-                    description: Text("Scheduled maintenance will show up here.")
-                )
+                UpcomingView()
             }
+            .badge(garage.attentionCount)
 
             Tab("Settings", systemImage: "gearshape") {
                 SettingsView()

@@ -25,6 +25,9 @@ struct VehicleDetailView: View {
     @State private var isEditing = false
     @State private var isUpdatingReading = false
     @State private var isLoggingService = false
+    @State private var isAddingReminder = false
+    @State private var completingReminder: MaintenanceReminder?
+    @State private var editingReminder: MaintenanceReminder?
     @State private var isConfirmingArchive = false
     @State private var pendingDelete: DeleteCounts?
     @State private var toast: Toast?
@@ -54,7 +57,7 @@ struct VehicleDetailView: View {
                 }
 
                 if vehicle.type == .boat {
-                    TrailerCard(trailer: garage.trailer(for: vehicle)) {
+                    TrailerCard(trailer: garage.trailer(for: vehicle), reminderSummary: trailerReminderSummary(for: vehicle)) {
                         Task { await addTrailer(to: vehicle) }
                     }
                 }
@@ -77,10 +80,18 @@ struct VehicleDetailView: View {
         .background(Theme.background)
         .safeAreaInset(edge: .bottom) {
             if !vehicle.isArchived {
-                Button("Log Service", systemImage: "wrench.and.screwdriver") {
-                    isLoggingService = true
+                HStack(spacing: 10) {
+                    Button("Log Service", systemImage: "wrench.and.screwdriver") {
+                        isLoggingService = true
+                    }
+                    .buttonStyle(CapsuleButtonStyle())
+
+                    Button("Add Reminder", systemImage: "bell.badge") {
+                        isAddingReminder = true
+                    }
+                    .buttonStyle(CapsuleButtonStyle(isPrimary: false))
                 }
-                .buttonStyle(CapsuleButtonStyle())
+                .labelStyle(.titleOnly)
                 .padding(.horizontal, Theme.Spacing.screenEdge)
                 .padding(.bottom, 8)
             }
@@ -110,6 +121,25 @@ struct VehicleDetailView: View {
             LogServiceView(vehicle: vehicle) { savedToast in
                 isLoggingService = false
                 selectedTab = .history
+                toast = savedToast
+            }
+        }
+        .sheet(isPresented: $isAddingReminder) {
+            ReminderFormView(vehicle: vehicle) { savedToast in
+                isAddingReminder = false
+                selectedTab = .upcoming
+                toast = savedToast
+            }
+        }
+        .sheet(item: $editingReminder) { reminder in
+            ReminderFormView(vehicle: vehicle, reminder: reminder) { savedToast in
+                editingReminder = nil
+                toast = savedToast
+            }
+        }
+        .sheet(item: $completingReminder) { reminder in
+            LogServiceView(vehicle: vehicle, mode: .complete(reminder)) { savedToast in
+                completingReminder = nil
                 toast = savedToast
             }
         }
@@ -145,10 +175,11 @@ struct VehicleDetailView: View {
     private func tabContent(for vehicle: Vehicle) -> some View {
         switch selectedTab {
         case .upcoming:
-            EmptyTabMessage(
-                systemImage: "calendar.badge.clock",
-                title: "No reminders yet",
-                message: "Scheduled maintenance for \(vehicle.name) will show up here."
+            UpcomingSection(
+                vehicle: vehicle,
+                onComplete: { completingReminder = $0 },
+                onEdit: { editingReminder = $0 },
+                onToast: { toast = $0 }
             )
         case .history:
             HistorySection(vehicle: vehicle) { newToast in
@@ -157,6 +188,19 @@ struct VehicleDetailView: View {
         case .info:
             VehicleInfoSection(vehicle: vehicle, trailer: garage.trailer(for: vehicle), records: garage.records(for: vehicle))
         }
+    }
+
+    /// "2 reminders · Next: Bearing Grease, Apr 1" for the boat's trailer card.
+    private func trailerReminderSummary(for boat: Vehicle) -> String? {
+        guard let trailer = garage.trailer(for: boat) else {
+            return nil
+        }
+        let open = garage.openReminders(for: trailer)
+        guard let next = open.first else {
+            return nil
+        }
+        let count = open.count == 1 ? "1 reminder" : "\(open.count) reminders"
+        return "\(count) · Next: \(next.title), \(garage.dueText(for: next))"
     }
 
     // MARK: - Actions
