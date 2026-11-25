@@ -1,0 +1,61 @@
+# Runs the automated tests on every push and pull request.
+#
+# - iOS unit tests: the app's rules (reminder status, sorting, forms, formatting).
+# - Database checks: tables, triggers, functions and row level security, run against
+#   a local copy of Supabase so no real data is touched.
+#
+# UI tests aren't run here because they need a real Supabase test account.
+
+name: Tests
+
+on:
+  push:
+    branches: [main, "feature/**", "setup/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: iOS unit tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use Xcode 26
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "26"
+
+      - name: Create placeholder Supabase settings
+        # The real keys are never committed. Unit tests don't call Supabase,
+        # but the app needs some value in these settings to start.
+        run: |
+          cat > src/MaintenanceTracker/Config/Secrets.xcconfig <<'EOF'
+          SUPABASE_HOST = example.supabase.co
+          SUPABASE_ANON_KEY = placeholder-key
+          EOF
+
+      - name: Run unit tests
+        run: |
+          xcodebuild test \
+            -project src/MaintenanceTracker/MaintenanceTracker.xcodeproj \
+            -scheme MaintenanceTracker \
+            -destination "platform=iOS Simulator,name=iPhone 17" \
+            -only-testing:MaintenanceTrackerTests \
+            CODE_SIGNING_ALLOWED=NO
+
+  database-checks:
+    name: Database rules and security
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase and apply migrations
+        run: supabase start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,realtime,postgres-meta
+
+      - name: Run database checks
+        run: psql "postgresql://postgres:postgres@127.0.0.1:55322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/database_checks.sql

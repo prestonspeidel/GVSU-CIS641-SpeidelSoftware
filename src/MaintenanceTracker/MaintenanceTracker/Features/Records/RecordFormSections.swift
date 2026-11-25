@@ -27,7 +27,7 @@ struct RecordFormSections: View {
                 TitleChips(titles: recentTitles, selection: $draft.title)
             }
         } header: {
-            Text("Title")
+            SectionTitle("Title")
         } footer: {
             if !draft.title.isEmpty, let titleError = draft.titleError {
                 Text(titleError)
@@ -45,7 +45,7 @@ struct RecordFormSections: View {
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                         Text(vehicle.usageUnit.abbreviation)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
             }
@@ -59,10 +59,12 @@ struct RecordFormSections: View {
             detailsFooter
         }
 
-        Section("Notes") {
+        Section {
             TextField("Brand, part numbers, shop…", text: $draft.notes, axis: .vertical)
                 .lineLimit(3...8)
                 .accessibilityLabel("Notes")
+        } header: {
+            SectionTitle("Notes")
         }
     }
 

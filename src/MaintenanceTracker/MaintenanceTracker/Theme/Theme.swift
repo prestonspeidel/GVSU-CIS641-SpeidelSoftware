@@ -17,6 +17,10 @@ enum Theme {
     static let card = Color(.secondarySystemGroupedBackground)
     static let fieldBackground = Color(.tertiarySystemFill)
 
+    /// Gray text for details and captions. Slightly darker than the system's secondary color
+    /// so it passes the 4.5:1 contrast check on the gray background (found by the accessibility audit).
+    static let secondaryText = Color(.secondaryText)
+
     // MARK: - Accent
     // The accent color itself is AccentColor in the asset catalog, used through .tint.
 

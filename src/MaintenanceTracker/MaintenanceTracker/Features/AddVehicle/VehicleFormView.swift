@@ -103,7 +103,7 @@ struct VehicleFormView: View {
     private var requiredSection: some View {
         Section {
             LabeledContent("Name") {
-                TextField("Required", text: $draft.name)
+                TextField("", text: $draft.name, prompt: RequiredPrompt.text)
                     .multilineTextAlignment(.trailing)
                     .focused($isNameFocused)
             }
@@ -123,28 +123,28 @@ struct VehicleFormView: View {
                 readingRows
             }
         } header: {
-            Text("Required")
+            SectionTitle("Required")
         }
     }
 
     @ViewBuilder
     private var readingRows: some View {
         if !isEditing && draft.type.unitChoices.count > 1 {
+            // A menu picker (not segmented) so it grows with the user's text size.
             Picker("Tracks", selection: $draft.unit) {
                 ForEach(draft.type.unitChoices, id: \.self) { unit in
                     Text(unit.name)
                 }
             }
-            .pickerStyle(.segmented)
         }
 
         LabeledContent(draft.unit.readingLabel) {
             HStack(spacing: 4) {
-                TextField("Required", text: $draft.readingText)
+                TextField("", text: $draft.readingText, prompt: RequiredPrompt.text)
                     .keyboardType(.decimalPad)
                     .multilineTextAlignment(.trailing)
                 Text(draft.unit.abbreviation)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
 
@@ -158,7 +158,7 @@ struct VehicleFormView: View {
     }
 
     private var optionalSection: some View {
-        Section("Optional") {
+        Section {
             LabeledContent("Year") {
                 TextField("2020", text: $draft.yearText)
                     .keyboardType(.numberPad)
@@ -182,6 +182,8 @@ struct VehicleFormView: View {
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
             }
+        } header: {
+            SectionTitle("Optional")
         }
     }
 
@@ -190,14 +192,17 @@ struct VehicleFormView: View {
             Toggle("Has a trailer", isOn: $draft.hasTrailer)
         } footer: {
             Text("Adds a Trailer under this boat with its own date-based reminders.")
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
     private var notesSection: some View {
-        Section("Notes") {
+        Section {
             TextField("Oil type, tire size, where you bought it…", text: $draft.notes, axis: .vertical)
                 .lineLimit(3...8)
                 .accessibilityLabel("Notes")
+        } header: {
+            SectionTitle("Notes")
         }
     }
 
@@ -298,4 +303,12 @@ private struct FieldHint: View {
         VehicleFormView(mode: .add(.boat), onSaved: { _ in })
     }
     .environment(GarageStore.preview)
+}
+
+/// The "Required" hint inside empty required fields, in a gray that's easy to read
+/// (the system's placeholder gray is very light).
+private enum RequiredPrompt {
+    static var text: Text {
+        Text("Required").foregroundStyle(Theme.secondaryText)
+    }
 }

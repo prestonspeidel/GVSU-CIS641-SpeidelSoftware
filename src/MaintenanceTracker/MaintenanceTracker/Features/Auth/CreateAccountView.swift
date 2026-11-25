@@ -39,7 +39,7 @@ struct CreateAccountView: View {
         ScrollView {
             VStack(spacing: 20) {
                 Text("Keep your garage backed up and in sync.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 fields
@@ -66,7 +66,7 @@ struct CreateAccountView: View {
 
                 HStack(spacing: 4) {
                     Text("Already have an account?")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                     Button("Sign In") {
                         dismiss()
                     }

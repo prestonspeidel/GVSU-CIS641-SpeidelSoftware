@@ -47,7 +47,7 @@ struct ToastView: View {
                 if let subtitle = toast.subtitle {
                     Text(subtitle)
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
 

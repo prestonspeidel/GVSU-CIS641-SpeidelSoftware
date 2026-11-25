@@ -47,16 +47,20 @@ struct ReminderFormView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Title") {
+                Section {
                     TextField("Tire Rotation", text: $draft.title)
                         .accessibilityLabel("Title")
+                } header: {
+                    SectionTitle("Title")
                 }
                 dueSection
                 ReminderRepeatSection(draft: $draft, unit: unit)
-                Section("Notes") {
+                Section {
                     TextField("Optional", text: $draft.notes, axis: .vertical)
                         .lineLimit(2...6)
                         .accessibilityLabel("Notes")
+                } header: {
+                    SectionTitle("Notes")
                 }
                 if let errorMessage {
                     Section {
@@ -110,7 +114,7 @@ struct ReminderFormView: View {
                                 .keyboardType(.decimalPad)
                                 .multilineTextAlignment(.trailing)
                             Text(unit.abbreviation)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.secondaryText)
                         }
                     }
                     QuickPickRow(options: readingSteps.map { ("+\(ReadingFormatter.number($0))", Int($0)) }) { step in
@@ -120,7 +124,7 @@ struct ReminderFormView: View {
                 }
             }
         } header: {
-            Text("Due by")
+            SectionTitle("Due by")
         } footer: {
             dueFooter
         }
@@ -140,8 +144,10 @@ struct ReminderFormView: View {
             let preview = draft.previewReminder(vehicleID: vehicle.id)
             let status = ReminderStatusCalculator.status(of: preview, currentReading: vehicle.currentReading, unit: unit)
             Text("Reminds you at whichever comes first. Shows as \(status.title) right now.")
+                .foregroundStyle(Theme.secondaryText)
         } else {
             Text("Reminds you at whichever comes first.")
+                .foregroundStyle(Theme.secondaryText)
         }
     }
 
@@ -153,7 +159,7 @@ struct ReminderFormView: View {
                     .font(.headline)
                 Text(vehicle.name)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         ToolbarItem(placement: .cancellationAction) {

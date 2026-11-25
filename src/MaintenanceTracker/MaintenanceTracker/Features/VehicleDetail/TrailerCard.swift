@@ -43,7 +43,7 @@ struct TrailerCard: View {
                     .fontWeight(.semibold)
                 Text(subtitle)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             Spacer(minLength: 0)

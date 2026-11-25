@@ -31,11 +31,11 @@ struct ReminderRow: View {
                 if let vehicle {
                     Text(vehicle.name)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 Text(ReminderText.shortDescription(for: reminder, unit: unit))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             Spacer(minLength: 8)

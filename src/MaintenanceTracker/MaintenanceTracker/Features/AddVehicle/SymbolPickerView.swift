@@ -37,7 +37,7 @@ struct SymbolPickerView: View {
 
                     Text("Symbols adapt to dark mode and larger text sizes.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(Theme.Spacing.screenEdge)
             }
@@ -70,7 +70,7 @@ struct SymbolPickerView: View {
                 .font(.headline)
             Text(pickedSymbol.displayName)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Preview: \(pickedSymbol.displayName), \(pickedColor.name)")

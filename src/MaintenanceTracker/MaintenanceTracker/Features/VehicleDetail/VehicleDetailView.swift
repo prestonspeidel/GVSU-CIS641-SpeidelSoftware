@@ -47,7 +47,7 @@ struct VehicleDetailView: View {
                 if vehicle.isTrailer, let boatID = vehicle.parentVehicleID, let boat = garage.vehicle(withID: boatID) {
                     Text("Garage › \(boat.name) › Trailer")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 DetailHeader(vehicle: vehicle)

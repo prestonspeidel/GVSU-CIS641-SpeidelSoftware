@@ -19,7 +19,7 @@ struct DetailHeader: View {
                     .font(.title2.bold())
                 if !vehicle.yearMakeModel.isEmpty {
                     Text(vehicle.yearMakeModel)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 if vehicle.isArchived {
                     Text("Archived")

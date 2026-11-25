@@ -43,7 +43,7 @@ struct UpcomingView: View {
                             row(for: reminder)
                         }
                     } header: {
-                        Text("\(section.status.title) · \(section.reminders.count)")
+                        SectionTitle("\(section.status.title) · \(section.reminders.count)")
                     }
                 }
             }

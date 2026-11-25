@@ -16,11 +16,11 @@ struct ArchivedRow: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: "archivebox")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Text("Archived")
                 Spacer()
                 Text("\(count)")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)

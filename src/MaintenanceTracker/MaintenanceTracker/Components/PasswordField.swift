@@ -37,7 +37,7 @@ struct PasswordField: View {
                 isShowingPassword.toggle()
             } label: {
                 Image(systemName: isShowingPassword ? "eye.slash" : "eye")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }

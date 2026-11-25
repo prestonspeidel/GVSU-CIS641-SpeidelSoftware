@@ -83,17 +83,22 @@ struct VehicleImageSection: View {
                 PhotosPicker(hasPhoto ? "Change Photo" : "Choose Photo", selection: $pickerItem, matching: .images)
             }
             .buttonStyle(.bordered)
+            .controlSize(.large)
 
             HStack(spacing: 16) {
                 if CameraPicker.isAvailable {
-                    Button("Take Photo") {
+                    Button {
                         isTakingPhoto = true
+                    } label: {
+                        TextLinkLabel(text: "Take Photo")
                     }
                 }
                 if hasPhoto {
-                    Button("Remove Photo", role: .destructive) {
+                    Button(role: .destructive) {
                         photo = .remove
                         pickerItem = nil
+                    } label: {
+                        TextLinkLabel(text: "Remove Photo")
                     }
                 }
             }
@@ -111,5 +116,18 @@ struct VehicleImageSection: View {
             return
         }
         photo = .replace(image)
+    }
+}
+
+/// A text-only button label with a full-size tap area (at least 44 points tall),
+/// so small links like "Take Photo" are easy to hit.
+private struct TextLinkLabel: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .padding(.horizontal, 8)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
     }
 }

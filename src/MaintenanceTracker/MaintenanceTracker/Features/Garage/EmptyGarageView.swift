@@ -25,7 +25,7 @@ struct EmptyGarageView: View {
                 .font(.title2.bold())
 
             Text("Cars, trucks, boats, motorcycles — keep every oil change and reminder in one calm place.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
 
             Button("Add Vehicle", action: onAddVehicle)
@@ -34,7 +34,7 @@ struct EmptyGarageView: View {
 
             Text("It takes about 30 seconds.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
         }
         .padding(32)
     }

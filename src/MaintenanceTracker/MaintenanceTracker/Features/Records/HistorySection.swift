@@ -39,7 +39,7 @@ struct HistorySection: View {
 
                 if years.isEmpty {
                     Text("No services match \"\(searchText)\".")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 16)
                 }
@@ -65,7 +65,7 @@ struct HistorySection: View {
     private var searchField: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
             TextField("Search service history", text: $searchText)
                 .autocorrectionDisabled()
         }
@@ -82,7 +82,7 @@ struct HistorySection: View {
                 Spacer()
                 Text("Total \(MoneyFormatter.shortText(for: year.total))")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .padding(.horizontal, 6)
             .accessibilityElement(children: .combine)

@@ -31,6 +31,7 @@ struct ArchivedListView: View {
                 }
             } footer: {
                 Text("Archived vehicles keep their service history. Swipe left to restore one.")
+                    .foregroundStyle(Theme.secondaryText)
             }
 
             if let errorMessage {

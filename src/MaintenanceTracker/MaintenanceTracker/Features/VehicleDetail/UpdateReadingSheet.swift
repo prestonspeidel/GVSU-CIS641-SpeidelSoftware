@@ -52,14 +52,14 @@ struct UpdateReadingSheet: View {
                 Section {
                     HStack(alignment: .firstTextBaseline) {
                         TextField("0", text: $readingText)
-                            .font(.system(size: 40, weight: .bold))
+                            .font(.largeTitle.bold())
                             .monospacedDigit()
                             .keyboardType(.decimalPad)
                             .focused($isFieldFocused)
                             .accessibilityLabel(unit == .hours ? "Engine hours" : "Mileage")
                         Text(unit.abbreviation)
                             .font(.title2.weight(.semibold))
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 } footer: {
                     footer

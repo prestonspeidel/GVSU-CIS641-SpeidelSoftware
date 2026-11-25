@@ -17,11 +17,13 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section("Account") {
+                Section {
                     LabeledContent("Signed in as", value: session.email)
                     Button("Change Password") {
                         isShowingChangePassword = true
                     }
+                } header: {
+                    SectionTitle("Account")
                 }
 
                 Section {

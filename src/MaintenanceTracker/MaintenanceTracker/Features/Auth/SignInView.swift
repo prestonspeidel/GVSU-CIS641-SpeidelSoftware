@@ -46,7 +46,7 @@ struct SignInView: View {
 
                 Text("Your garage syncs across your iPhone and iPad.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
             }
             .padding(.horizontal, 20)
@@ -65,7 +65,7 @@ struct SignInView: View {
                 .font(.largeTitle.bold())
                 .padding(.top, 6)
             Text("Every service, for everything you own.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
         }
     }

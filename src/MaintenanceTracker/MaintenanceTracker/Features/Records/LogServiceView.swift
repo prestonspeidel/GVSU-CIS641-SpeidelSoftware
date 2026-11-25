@@ -132,6 +132,7 @@ struct LogServiceView: View {
                         Toggle("Mark \u{201C}\(matchingReminder.title)\u{201D} reminder complete", isOn: $completesMatchingReminder)
                     } footer: {
                         Text("It was due \(ReminderText.description(for: matchingReminder, unit: vehicle.usageUnit)).")
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
 
@@ -189,7 +190,7 @@ struct LogServiceView: View {
                     .font(.headline)
                 Text(vehicle.name)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
         ToolbarItem(placement: .cancellationAction) {

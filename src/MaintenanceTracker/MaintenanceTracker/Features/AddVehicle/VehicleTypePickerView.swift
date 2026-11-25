@@ -26,7 +26,7 @@ struct VehicleTypePickerView: View {
                     Text("What are you adding?")
                         .font(.title2.bold())
                     Text("Pick the closest match.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 LazyVGrid(columns: columns, spacing: 12) {
@@ -42,7 +42,7 @@ struct VehicleTypePickerView: View {
 
                 Text("Other covers tractors, ATVs, RVs, jet skis and anything else with an engine.")
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .padding(Theme.Spacing.screenEdge)
         }

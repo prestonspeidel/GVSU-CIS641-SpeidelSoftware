@@ -61,7 +61,7 @@ struct VehicleInfoSection: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Notes")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                     Text(notes)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(18)

@@ -24,7 +24,7 @@ struct ReminderRepeatSection: View {
                             .multilineTextAlignment(.trailing)
                             .accessibilityLabel("Repeat every how many months")
                         Text("months")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
 
@@ -36,7 +36,7 @@ struct ReminderRepeatSection: View {
                                 .multilineTextAlignment(.trailing)
                                 .accessibilityLabel("Repeat every how many \(unit == .hours ? "hours" : unit.name.lowercased())")
                             Text(unit.abbreviation)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.secondaryText)
                         }
                     }
                 }
@@ -47,6 +47,7 @@ struct ReminderRepeatSection: View {
                     .foregroundStyle(Theme.red)
             } else if draft.repeats {
                 Text("When you complete it, you'll be asked to schedule the next one.")
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
     }

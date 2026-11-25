@@ -33,7 +33,7 @@ struct VehicleCard: View {
                 if !vehicle.yearMakeModel.isEmpty {
                     Text(vehicle.yearMakeModel)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 if let statusSummary {

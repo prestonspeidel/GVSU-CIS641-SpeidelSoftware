@@ -31,7 +31,7 @@ struct ReadingCard: View {
     private var spentRow: some View {
         HStack {
             Text("Spent this year")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.secondaryText)
             Spacer()
             Text(MoneyFormatter.shortText(for: spentThisYear))
                 .fontWeight(.semibold)
@@ -52,7 +52,7 @@ struct ReadingCard: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
 
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(vehicle.currentReading.map { ReadingFormatter.number($0) } ?? "—")
@@ -60,12 +60,12 @@ struct ReadingCard: View {
                         .monospacedDigit()
                     Text(vehicle.usageUnit.abbreviation)
                         .font(.title3.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
 
                 Text(LastUpdatedText.text(for: vehicle.readingUpdatedAt))
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .accessibilityElement(children: .combine)
 
@@ -91,7 +91,7 @@ struct ReadingCard: View {
                     .fontWeight(.semibold)
                 Text("Trailers don't track miles or hours.")
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
         }

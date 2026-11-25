@@ -135,7 +135,7 @@ struct GarageView: View {
 
                 if shownVehicles.isEmpty {
                     Text(searchText.isEmpty ? "No \(filter.pluralName) yet." : "No vehicles match \"\(searchText)\".")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 24)
                 }
@@ -159,7 +159,7 @@ struct GarageView: View {
                 .foregroundStyle(.tint)
         }
         .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(Theme.secondaryText)
         .padding(.horizontal, 22)
     }
 

@@ -25,13 +25,14 @@ struct CompletingReminderSection: View {
                         .fontWeight(.semibold)
                     Text("Was due \(ReminderText.description(for: reminder, unit: unit))")
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .accessibilityElement(children: .combine)
         } footer: {
             if wasFilledIn {
                 Text("Filled in from your last \(reminder.title.lowercased()). Edit anything that changed.")
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
     }

@@ -30,7 +30,7 @@ struct NextServiceSection: View {
                                 .multilineTextAlignment(.trailing)
                                 .accessibilityLabel("Or at \(vehicle.usageUnit == .hours ? "engine hours" : "mileage")")
                             Text(vehicle.usageUnit.abbreviation)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Theme.secondaryText)
                         }
                     }
                 }
@@ -38,6 +38,7 @@ struct NextServiceSection: View {
         } footer: {
             if isOn {
                 Text("Adds a reminder with the same title, due at whichever comes first.")
+                    .foregroundStyle(Theme.secondaryText)
             }
         }
     }
