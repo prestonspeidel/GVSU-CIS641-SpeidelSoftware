@@ -90,15 +90,24 @@ struct UpcomingView: View {
         }
         .swipeActions(edge: .trailing) {
             Button("Complete", systemImage: "checkmark.circle") {
-                completingReminder = reminder
+                whenOnline { completingReminder = reminder }
             }
             .tint(Theme.green)
             Button("Edit", systemImage: "pencil") {
-                editingReminder = reminder
+                whenOnline { editingReminder = reminder }
             }
         }
         .accessibilityAction(named: "Complete") {
-            completingReminder = reminder
+            whenOnline { completingReminder = reminder }
+        }
+    }
+
+    /// Changes can't be saved offline, so say so instead of opening a form.
+    private func whenOnline(_ action: () -> Void) {
+        if garage.isOffline {
+            toast = .offline
+        } else {
+            action()
         }
     }
 

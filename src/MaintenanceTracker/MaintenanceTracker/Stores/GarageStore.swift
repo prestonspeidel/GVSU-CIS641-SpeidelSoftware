@@ -8,6 +8,9 @@
 //  Changes go to Supabase first. Only after Supabase accepts them is the local list updated,
 //  so the screen never shows something that wasn't saved.
 //
+//  A copy is saved on the device (LocalCache) so the Garage shows up right away at launch
+//  and can still be viewed offline. Changes can only be made while online.
+//
 
 import Foundation
 import Observation
@@ -39,13 +42,22 @@ final class GarageStore {
     private(set) var reminders: [MaintenanceReminder]
     private(set) var loadState: LoadState
 
+    /// True when the last load couldn't reach Supabase and the screens show the saved copy.
+    private(set) var isOffline = false
+
+    private let cache: LocalCache?
+    /// The data came from Supabase at least once, so it's safe to save over the cache.
+    private var hasLoadedFromServer = false
     private var photoURLs: [String: CachedPhotoURL] = [:]
     private let vehicleRepository = VehicleRepository()
     private let recordRepository = RecordRepository()
     private let reminderRepository = ReminderRepository()
     private let photoStorage = PhotoStorage()
+    private let notifications = NotificationScheduler()
 
+    /// Pass the user's id to save a copy of their garage on the device. Previews and tests leave it out.
     init(
+        userID: UUID? = nil,
         vehicles: [Vehicle] = [],
         records: [MaintenanceRecord] = [],
         reminders: [MaintenanceReminder] = [],
@@ -55,6 +67,7 @@ final class GarageStore {
         self.records = records
         self.reminders = reminders
         self.loadState = loadState
+        cache = userID.map { LocalCache(userID: $0) }
     }
 
     // MARK: - Reading
@@ -77,8 +90,17 @@ final class GarageStore {
     }
 
     func load() async {
-        // Only show the loading skeleton the first time; later reloads keep the list on screen.
-        if vehicles.isEmpty {
+        // At launch, show the copy saved on the device while the fresh data loads.
+        if loadState == .notLoaded, let saved = cache?.load() {
+            vehicles = saved.vehicles
+            records = saved.records
+            reminders = saved.reminders
+            loadState = .loaded
+        }
+
+        // Only show the loading skeleton when there's nothing to show yet.
+        let hasDataOnScreen = loadState == .loaded
+        if !hasDataOnScreen {
             loadState = .loading
         }
 
@@ -91,9 +113,41 @@ final class GarageStore {
             records = try await loadedRecords
             reminders = try await loadedReminders
             loadState = .loaded
+            isOffline = false
+            hasLoadedFromServer = true
+            saveToCache()
         } catch {
-            loadState = .failed(ErrorMessages.message(for: error))
+            let message = ErrorMessages.message(for: error)
+            if hasDataOnScreen {
+                // Keep showing what we have, with the offline banner.
+                isOffline = true
+            } else {
+                loadState = .failed(message)
+            }
         }
+    }
+
+    // MARK: - Saved copy and notifications
+
+    /// Everything that's saved on the device. MainTabView watches this to know when data changed.
+    var snapshot: LocalCache.Contents {
+        LocalCache.Contents(vehicles: vehicles, records: records, reminders: reminders, savedAt: .distantPast)
+    }
+
+    /// Saves the current data on the device. Skipped while offline or before the first
+    /// successful load, so the saved copy is never replaced with older data.
+    func saveToCache() {
+        guard let cache, hasLoadedFromServer, !isOffline else {
+            return
+        }
+        var contents = snapshot
+        contents.savedAt = .now
+        try? cache.save(contents)
+    }
+
+    /// Reschedules this device's reminder notifications from the current data.
+    func syncNotifications() async {
+        await notifications.sync(vehicles: vehicles, records: records, reminders: reminders)
     }
 
     // MARK: - Service records
@@ -283,9 +337,18 @@ final class GarageStore {
         }
     }
 
+    /// Re-reads a vehicle after a service, because the database may have raised its reading.
     private func refreshVehicle(id: UUID) async throws {
+        let previousReading = vehicle(withID: id)?.currentReading
         let fresh = try await vehicleRepository.fetch(id: id)
         replaceInList(fresh)
+        await notifyAboutNewReading(of: fresh, previousReading: previousReading)
+    }
+
+    /// "Oil Change due in 286 mi" when a new reading makes a reminder Due Soon or Overdue.
+    private func notifyAboutNewReading(of vehicle: Vehicle, previousReading: Double?) async {
+        let alerts = NotificationPlanner.readingAlerts(for: vehicle, previousReading: previousReading, reminders: reminders)
+        await notifications.show(alerts)
     }
 
     // MARK: - Adding and editing
@@ -333,8 +396,10 @@ final class GarageStore {
     }
 
     func updateReading(of vehicle: Vehicle, to reading: Double) async throws {
+        let previousReading = self.vehicle(withID: vehicle.id)?.currentReading
         let updated = try await vehicleRepository.setReading(reading, forVehicleID: vehicle.id)
         replaceInList(updated)
+        await notifyAboutNewReading(of: updated, previousReading: previousReading)
     }
 
     /// Adds a trailer to a boat, named after the boat. The user can rename it with Edit.

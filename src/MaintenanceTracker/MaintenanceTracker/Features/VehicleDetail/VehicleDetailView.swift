@@ -32,6 +32,7 @@ struct VehicleDetailView: View {
     @State private var pendingDelete: DeleteCounts?
     @State private var toast: Toast?
     @State private var errorMessage: String?
+    @State private var sharedFiles: SharedFiles?
 
     var body: some View {
         if let vehicle = garage.vehicle(withID: vehicleID) {
@@ -53,12 +54,12 @@ struct VehicleDetailView: View {
                 DetailHeader(vehicle: vehicle)
 
                 ReadingCard(vehicle: vehicle, spentThisYear: garage.spentThisYear(on: vehicle)) {
-                    isUpdatingReading = true
+                    whenOnline { isUpdatingReading = true }
                 }
 
                 if vehicle.type == .boat {
                     TrailerCard(trailer: garage.trailer(for: vehicle), reminderSummary: trailerReminderSummary(for: vehicle)) {
-                        Task { await addTrailer(to: vehicle) }
+                        whenOnline { Task { await addTrailer(to: vehicle) } }
                     }
                 }
 
@@ -82,12 +83,12 @@ struct VehicleDetailView: View {
             if !vehicle.isArchived {
                 HStack(spacing: 10) {
                     Button("Log Service", systemImage: "wrench.and.screwdriver") {
-                        isLoggingService = true
+                        whenOnline { isLoggingService = true }
                     }
                     .buttonStyle(CapsuleButtonStyle())
 
                     Button("Add Reminder", systemImage: "bell.badge") {
-                        isAddingReminder = true
+                        whenOnline { isAddingReminder = true }
                     }
                     .buttonStyle(CapsuleButtonStyle(isPrimary: false))
                 }
@@ -102,10 +103,11 @@ struct VehicleDetailView: View {
             ToolbarItem(placement: .topBarTrailing) {
                 VehicleActionsMenu(
                     vehicle: vehicle,
-                    onEdit: { isEditing = true },
-                    onArchive: { isConfirmingArchive = true },
-                    onRestore: { Task { await setArchived(false, vehicle) } },
-                    onDelete: { Task { await askToDelete(vehicle) } }
+                    onEdit: { whenOnline { isEditing = true } },
+                    onArchive: { whenOnline { isConfirmingArchive = true } },
+                    onRestore: { whenOnline { Task { await setArchived(false, vehicle) } } },
+                    onExportHistory: { exportHistory(of: vehicle) },
+                    onDelete: { whenOnline { Task { await askToDelete(vehicle) } } }
                 )
             }
         }
@@ -168,6 +170,9 @@ struct VehicleDetailView: View {
         } message: { counts in
             Text("\(counts.summary) This can't be undone." + (vehicle.isTrailer ? "" : " To keep the history, archive it instead."))
         }
+        .sheet(item: $sharedFiles) { files in
+            ShareSheet(files: files)
+        }
         .toast($toast)
     }
 
@@ -177,8 +182,8 @@ struct VehicleDetailView: View {
         case .upcoming:
             UpcomingSection(
                 vehicle: vehicle,
-                onComplete: { completingReminder = $0 },
-                onEdit: { editingReminder = $0 },
+                onComplete: { reminder in whenOnline { completingReminder = reminder } },
+                onEdit: { reminder in whenOnline { editingReminder = reminder } },
                 onToast: { toast = $0 }
             )
         case .history:
@@ -204,6 +209,29 @@ struct VehicleDetailView: View {
     }
 
     // MARK: - Actions
+
+    /// Changes can't be saved offline, so say so instead of opening a form.
+    private func whenOnline(_ action: () -> Void) {
+        if garage.isOffline {
+            toast = .offline
+        } else {
+            action()
+        }
+    }
+
+    /// Shares this vehicle's service history as a CSV file. A boat's includes its trailer.
+    private func exportHistory(of vehicle: Vehicle) {
+        var included = [vehicle]
+        if let trailer = garage.trailer(for: vehicle) {
+            included.append(trailer)
+        }
+        do {
+            let file = try DataExporter.exportHistory(of: included, records: garage.records)
+            sharedFiles = SharedFiles(urls: [file])
+        } catch {
+            errorMessage = "Couldn't create the export file."
+        }
+    }
 
     /// True while the delete alert is showing; closing it clears the counts.
     private var isShowingDeleteAlert: Binding<Bool> {

@@ -15,6 +15,8 @@ struct Toast: Equatable {
     var subtitle: String?
     /// When set, the toast shows an Undo button that runs this.
     var undo: (() -> Void)?
+    /// A warning shows an orange icon instead of the green check.
+    var isWarning = false
 
     /// Each toast is new, so showing the same text twice still restarts the timer.
     private let id = UUID()
@@ -28,6 +30,13 @@ struct Toast: Equatable {
     static func == (first: Toast, second: Toast) -> Bool {
         first.id == second.id
     }
+
+    /// Shown instead of opening a form while there's no connection.
+    static var offline: Toast {
+        var toast = Toast(title: "You're offline", subtitle: "Connect to save changes.")
+        toast.isWarning = true
+        return toast
+    }
 }
 
 struct ToastView: View {
@@ -36,9 +45,9 @@ struct ToastView: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
+            Image(systemName: toast.isWarning ? "wifi.slash" : "checkmark.circle.fill")
                 .font(.title2)
-                .foregroundStyle(Theme.green)
+                .foregroundStyle(toast.isWarning ? Theme.orange : Theme.green)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {

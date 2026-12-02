@@ -35,6 +35,14 @@ struct AuthService {
         try await auth.update(user: UserAttributes(password: newPassword))
     }
 
+    /// Permanently deletes the account. Photos go first, because the database can't delete
+    /// storage files; then delete_account removes the user, and with them every vehicle,
+    /// record and reminder.
+    func deleteAccount(userID: UUID) async throws {
+        try await PhotoStorage().deleteAll(forUserID: userID)
+        try await SupabaseService.client.rpc("delete_account").execute()
+    }
+
     /// Signs out on this device only. The saved session is removed right away,
     /// so this works even without a connection.
     func signOut() async {

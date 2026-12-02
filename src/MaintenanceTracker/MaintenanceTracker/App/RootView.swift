@@ -21,8 +21,8 @@ struct RootView: View {
             NavigationStack {
                 SignInView()
             }
-        case .signedIn:
-            MainTabView()
+        case .signedIn(let userID, _):
+            MainTabView(garage: GarageStore(userID: userID))
         }
     }
 }
@@ -35,4 +35,5 @@ struct RootView: View {
 #Preview("Signed in") {
     RootView()
         .environment(SessionStore(state: .signedIn(userID: UUID(), email: "preston@example.com")))
+        .environment(NotificationRouter())
 }

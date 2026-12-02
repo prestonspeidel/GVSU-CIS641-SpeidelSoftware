@@ -2,7 +2,7 @@
 
 **Project:** Logbook — Vehicle & Boat Maintenance Tracker
 **Course:** CIS 641 — Systems Analysis and Design
-**Last run:** November 24, 2026
+**Last run:** December 1, 2026
 
 This document covers both sides of quality checking from the course:
 
@@ -15,7 +15,7 @@ This document covers both sides of quality checking from the course:
 
 | Level | Tool | What it checks | How many | Result |
 |---|---|---|---|---|
-| Unit | Swift Testing | App rules: reminder status, sorting, form validation, formatting, data coding | 95 tests | All pass |
+| Unit | Swift Testing | App rules: reminder status, sorting, form validation, formatting, data coding, notification planning, the offline copy, CSV export | 110 tests | All pass |
 | Database | SQL script on a local Supabase | Tables, triggers, functions and row level security | 20 checks | All pass |
 | UI | XCTest | Full user flows on the simulator against the real Supabase project, NFR2 timing, accessibility audit | 3 tests | See §4 |
 | Manual | Checklist (§6) | Things that are hard to automate: notifications, real device, VoiceOver | — | In progress |
@@ -31,9 +31,9 @@ Unit tests and database checks run automatically on GitHub for every push and pu
 | **FR1** Add vehicles and boats with make, model, year, and mileage or engine hours | `VehicleDraftTests`, `VehicleCodingTests`, UI flow test (adds an SUV) | Pass |
 | **FR2** Add maintenance records with date, type, cost, notes | `RecordLogicTests`, UI flow test (logs an oil change) | Pass |
 | **FR3** View, edit and delete maintenance records | `RecordLogicTests` (history grouping, search), UI flow test (history shows the record) | Pass |
-| **FR4** Schedule maintenance by date, mileage, or engine hours | `ReminderStatusTests`, `ReminderPlanningTests`, UI flow test (adds and completes a reminder) | Pass |
+| **FR4** Schedule maintenance by date, mileage, or engine hours | `ReminderStatusTests`, `ReminderPlanningTests`, `SettingsAndOfflineTests` (which notifications get scheduled, when, and the reading alerts), UI flow test (adds and completes a reminder) | Pass; notifications on a device still to check by hand |
 | **NFR1** Runs on iPhone and iPad with iOS 26 (revised from web browsers) | Run on iPhone 17 Pro and iPad Pro 11-inch simulators, iOS 26.0 | Pass on simulator; real device check pending |
-| **NFR2** Shows vehicle info and records within 3 seconds | `testGarageAppearsWithinThreeSeconds` | **1.1–1.2 s** over four runs — Pass |
+| **NFR2** Shows vehicle info and records within 3 seconds | `testGarageAppearsWithinThreeSeconds`; after the first sign-in the Garage also shows the copy saved on the device right away while fresh data loads | **1.1–1.2 s** over four runs — Pass |
 | **NFR3** Users must sign in to see their data | Root view only shows data screens with a session; database check: signed-out requests can't read tables or call functions | Pass |
 | **NFR4** Users can only access their own records | 20 database checks with two test users (§3) | Pass |
 
@@ -118,6 +118,7 @@ Testing found real problems. Each was fixed and re-tested unless noted.
 | 12 | Accessibility audit | The Miles/Kilometers segmented control on the vehicle form didn't grow with the user's text size | Replaced with a menu picker ("Tracks: Miles") |
 | 13 | Accessibility audit | On the vehicle form, Apple's default light gray for picker values ("Miles") and empty-field hints ("Optional") is just under the contrast minimum | Open — design decision: override Apple's default grays or keep the standard look |
 | 14 | Accessibility audit | The audit reports the "Optional" form section heading as not growing with text size, but not the identical "Required" heading; form headings are Apple's standard component | Open — re-check by hand at the largest text size |
+| 15 | Accessibility audit | Once in five runs, the audit reported "text may be clipped" on the empty Garage screen; it passed on the rerun with no code change | Open — likely the system search bar not being recognized; watch for it in CI |
 
 ---
 
@@ -151,10 +152,15 @@ Testing found real problems. Each was fixed and re-tested unless noted.
 - ☐ Dark mode and the largest text size on Garage, vehicle detail and Log Service
 - ☐ VoiceOver can reach and name every button on Garage and Log Service
 
-**Waiting on spec 08 (not built yet)**
-- ☐ Reminder notifications and the mileage nudge
-- ☐ Offline banner with saved data
-- ☐ Export data and delete account from Settings
+**Notifications, offline and Settings**
+- ☐ A reminder due in 7 days gets a notification at 9:00 AM seven days before (set the simulator clock ahead)
+- ☐ Saving a reading within 500 mi of a reminder shows a notification right away
+- ☐ Archiving a vehicle or completing a reminder removes its pending notifications
+- ☐ A stale reading gets one nudge, not repeated ones
+- ☐ Tapping a notification opens that vehicle
+- ☐ With the network off (Network Link Conditioner, 100% Loss), relaunching shows the saved data with the offline banner, and edit buttons say "You're offline"
+- ☐ Export All Data: the three CSV files open correctly in Numbers and Excel
+- ☐ Delete Account removes the user, their data and their photos from Supabase
 
 ---
 

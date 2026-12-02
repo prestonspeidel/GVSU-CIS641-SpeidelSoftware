@@ -31,6 +31,16 @@ struct PhotoStorage {
         _ = try await bucket.remove(paths: [path])
     }
 
+    /// Deletes every photo in the user's folder, used when deleting the account.
+    func deleteAll(forUserID userID: UUID) async throws {
+        let folder = userID.uuidString.lowercased()
+        let files = try await bucket.list(path: folder, options: SearchOptions(limit: 1000))
+        let paths = files.map { "\(folder)/\($0.name)" }
+        if !paths.isEmpty {
+            _ = try await bucket.remove(paths: paths)
+        }
+    }
+
     /// A temporary link to a private photo. It stops working after an hour.
     func signedURL(for path: String) async throws -> URL {
         try await bucket.createSignedURL(path: path, expiresIn: 3600)

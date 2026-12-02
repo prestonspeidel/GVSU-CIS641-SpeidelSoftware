@@ -201,6 +201,11 @@ struct ReminderFormView: View {
                 try await garage.addReminder(fields)
                 onFinished(Toast(title: "Reminder added", subtitle: "\(fields.title) · \(vehicle.name)"))
             }
+
+            // Ask for notification permission when it's clearly useful: the first time a
+            // reminder is saved, not at launch. Then schedule with the answer.
+            await NotificationScheduler().requestPermissionIfNeeded()
+            await garage.syncNotifications()
         } catch {
             // Keep the sheet open with everything the user typed.
             errorMessage = ErrorMessages.message(for: error)

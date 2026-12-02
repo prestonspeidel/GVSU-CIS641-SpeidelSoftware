@@ -10,6 +10,10 @@ import SwiftUI
 
 struct GarageView: View {
     @Environment(GarageStore.self) private var garage
+    @Environment(NotificationRouter.self) private var notificationRouter
+
+    /// The vehicles opened on top of the Garage. Set directly when a notification is tapped.
+    @State private var path: [Vehicle.ID] = []
 
     @State private var filter: GarageFilter = .all
     @State private var searchText = ""
@@ -41,7 +45,7 @@ struct GarageView: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             content
                 .background(Theme.background)
                 .navigationTitle("Garage")
@@ -53,6 +57,12 @@ struct GarageView: View {
                 .navigationDestination(for: Vehicle.ID.self) { vehicleID in
                     VehicleDetailView(vehicleID: vehicleID)
                 }
+        }
+        .onChange(of: notificationRouter.vehicleToOpen, initial: true) {
+            if let vehicleID = notificationRouter.vehicleToOpen {
+                path = [vehicleID]
+                notificationRouter.vehicleToOpen = nil
+            }
         }
         .sheet(isPresented: $isAddingVehicle) {
             NavigationStack {
@@ -93,7 +103,7 @@ struct GarageView: View {
             case .loaded:
                 ScrollView {
                     EmptyGarageView {
-                        isAddingVehicle = true
+                        whenOnline { isAddingVehicle = true }
                     }
                 }
             case .failed(let message):
@@ -119,9 +129,11 @@ struct GarageView: View {
             VStack(alignment: .leading, spacing: 12) {
                 FilterChips(selection: $filter)
 
-                if case .failed(let message) = garage.loadState {
-                    ErrorMessage(text: message)
-                        .padding(.horizontal, Theme.Spacing.screenEdge)
+                if garage.isOffline {
+                    OfflineBanner {
+                        Task { await garage.load() }
+                    }
+                    .padding(.horizontal, Theme.Spacing.screenEdge)
                 }
 
                 summaryRow
@@ -170,13 +182,13 @@ struct GarageView: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Log Service", systemImage: "wrench.and.screwdriver") {
-                loggingVehicle = vehicle
+                whenOnline { loggingVehicle = vehicle }
             }
             Button("Edit", systemImage: "pencil") {
-                editingVehicle = vehicle
+                whenOnline { editingVehicle = vehicle }
             }
             Button("Archive", systemImage: "archivebox") {
-                Task { await archive(vehicle) }
+                whenOnline { Task { await archive(vehicle) } }
             }
         }
     }
@@ -196,11 +208,20 @@ struct GarageView: View {
         }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
-                isAddingVehicle = true
+                whenOnline { isAddingVehicle = true }
             } label: {
                 Label("Add Vehicle", systemImage: "plus")
             }
             .buttonStyle(.borderedProminent)
+        }
+    }
+
+    /// Changes can't be saved offline, so say so instead of opening a form.
+    private func whenOnline(_ action: () -> Void) {
+        if garage.isOffline {
+            toast = .offline
+        } else {
+            action()
         }
     }
 
@@ -217,14 +238,17 @@ struct GarageView: View {
 #Preview("Garage") {
     GarageView()
         .environment(GarageStore.preview)
+        .environment(NotificationRouter())
 }
 
 #Preview("Empty") {
     GarageView()
         .environment(GarageStore(loadState: .loaded))
+        .environment(NotificationRouter())
 }
 
 #Preview("Loading") {
     GarageView()
         .environment(GarageStore(loadState: .loading))
+        .environment(NotificationRouter())
 }

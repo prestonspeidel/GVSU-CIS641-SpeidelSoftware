@@ -50,11 +50,22 @@ final class SessionStore {
         await AuthService().signOut()
     }
 
+    /// Deletes the account and everything in it, then signs out.
+    func deleteAccount() async throws {
+        guard case .signedIn(let userID, _) = state else {
+            return
+        }
+        try await AuthService().deleteAccount(userID: userID)
+        await signOut()
+    }
+
     private func update(with session: Session?) {
         guard let session else {
-            let wasSignedIn = state != .loading && state != .signedOut
-            if wasSignedIn && !isSigningOut {
-                signedOutMessage = "You've been signed out. Sign in again."
+            if case .signedIn(let userID, _) = state {
+                if !isSigningOut {
+                    signedOutMessage = "You've been signed out. Sign in again."
+                }
+                removeDataFromDevice(userID: userID)
             }
             isSigningOut = false
             state = .signedOut
@@ -63,5 +74,11 @@ final class SessionStore {
 
         signedOutMessage = nil
         state = .signedIn(userID: session.user.id, email: session.user.email ?? "")
+    }
+
+    /// After signing out, the saved garage and its notifications shouldn't stay on the phone.
+    private func removeDataFromDevice(userID: UUID) {
+        LocalCache(userID: userID).delete()
+        NotificationScheduler().removeAll()
     }
 }
