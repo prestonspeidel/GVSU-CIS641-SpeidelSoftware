@@ -1,12 +1,12 @@
 # Test Plan and Results
 
-**Project:** Logbook — Vehicle & Boat Maintenance Tracker
+**Project:** LogBook — Vehicle & Boat Maintenance Tracker
 **Course:** CIS 641 — Systems Analysis and Design
 **Last run:** December 1, 2026
 
 This document covers both sides of quality checking from the course:
 
-- **Verification** — did we build the system right? Each requirement in the [SRS](software_requirements_specification.md) is checked by an automated or manual test.
+- **Verification** — did we build the system right? Each requirement in the [final SRS](software_requirements_specification_final.md) is checked by an automated or manual test.
 - **Validation** — did we build the right system? Real vehicle and boat owners try the app and we fix what confuses them.
 
 ---
@@ -17,7 +17,7 @@ This document covers both sides of quality checking from the course:
 |---|---|---|---|---|
 | Unit | Swift Testing | App rules: reminder status, sorting, form validation, formatting, data coding, notification planning, the offline copy, CSV export | 110 tests | All pass |
 | Database | SQL script on a local Supabase | Tables, triggers, functions and row level security | 20 checks | All pass |
-| UI | XCTest | Full user flows on the simulator against the real Supabase project, NFR2 timing, accessibility audit | 3 tests | See §4 |
+| UI | XCTest | Full user flows on the simulator against the real Supabase project, NFR7 timing, accessibility audit | 3 tests | See §4 |
 | Manual | Checklist (§6) | Things that are hard to automate: notifications, real device, VoiceOver | — | In progress |
 
 Unit tests and database checks run automatically on GitHub for every push and pull request (`.github/workflows/tests.yml`).
@@ -28,18 +28,18 @@ Unit tests and database checks run automatically on GitHub for every push and pu
 
 | Requirement | Verified by | Result |
 |---|---|---|
-| **FR1** Add vehicles and boats with make, model, year, and mileage or engine hours | `VehicleDraftTests`, `VehicleCodingTests`, UI flow test (adds an SUV) | Pass |
-| **FR2** Add maintenance records with date, type, cost, notes | `RecordLogicTests`, UI flow test (logs an oil change) | Pass |
-| **FR3** View, edit and delete maintenance records | `RecordLogicTests` (history grouping, search), UI flow test (history shows the record) | Pass |
-| **FR4** Schedule maintenance by date, mileage, or engine hours | `ReminderStatusTests`, `ReminderPlanningTests`, `SettingsAndOfflineTests` (which notifications get scheduled, when, and the reading alerts), UI flow test (adds and completes a reminder) | Pass; notifications on a device still to check by hand |
-| **NFR1** Runs on iPhone and iPad with iOS 26 (revised from web browsers) | Run on iPhone 17 Pro and iPad Pro 11-inch simulators, iOS 26.0 | Pass on simulator; real device check pending |
-| **NFR2** Shows vehicle info and records within 3 seconds | `testGarageAppearsWithinThreeSeconds`; after the first sign-in the Garage also shows the copy saved on the device right away while fresh data loads | **1.1–1.2 s** over four runs — Pass |
-| **NFR3** Users must sign in to see their data | Root view only shows data screens with a session; database check: signed-out requests can't read tables or call functions | Pass |
-| **NFR4** Users can only access their own records | 20 database checks with two test users (§3) | Pass |
+| **FR7, FR8** Add vehicles and boats with make, model, year, and mileage or engine hours | `VehicleDraftTests`, `VehicleCodingTests`, UI flow test (adds an SUV) | Pass |
+| **FR16** Log services with a title, date, reading, cost, and notes | `RecordLogicTests`, UI flow test (logs an oil change) | Pass |
+| **FR18, FR19** View, edit, and delete service records | `RecordLogicTests` (history grouping, search), UI flow test (history shows the record) | Pass |
+| **FR23** Schedule maintenance by date, mileage, or engine hours | `ReminderStatusTests`, `ReminderPlanningTests`, `SettingsAndOfflineTests` (which notifications get scheduled, when, and the reading alerts), UI flow test (adds and completes a reminder) | Pass; notifications on a device still to check by hand |
+| **NFR1** Runs on iPhone and iPad with iOS 26 | Run on iPhone 17 Pro and iPad Pro 11-inch simulators (iOS 26.0) and on a real iPhone | Pass |
+| **NFR7, NFR8** Shows vehicle info and records within 3 seconds | `testGarageAppearsWithinThreeSeconds`; after the first sign-in the Garage also shows the copy saved on the device right away while fresh data loads | **1.1–1.2 s** over four runs — Pass |
+| **NFR13** Users must sign in to see their data | Root view only shows data screens with a session; database check: signed-out requests can't read tables or call functions | Pass |
+| **NFR14** Users can only access their own records | 20 database checks with two test users (§3) | Pass |
 
 ---
 
-## 3. Database security checks (NFR4)
+## 3. Database security checks (NFR14)
 
 File: `supabase/tests/database_checks.sql`. Two test users, Alice and Bob, are created inside a transaction that is rolled back at the end, so no test data is left behind.
 
@@ -76,7 +76,7 @@ File: `src/MaintenanceTracker/MaintenanceTrackerUITests/CriticalFlowsUITests.swi
 | Test | Use cases covered | Result |
 |---|---|---|
 | `testVehicleServiceAndReminderFlow` | Add Vehicle → View Vehicle Details → Add Maintenance Record → Set Next Maintenance Reminder → Mark Maintenance Complete → View Maintenance History → Delete Vehicle | Pass |
-| `testGarageAppearsWithinThreeSeconds` | NFR2 | Pass (1.11–1.17 s) |
+| `testGarageAppearsWithinThreeSeconds` | NFR7 | Pass (1.11–1.17 s) |
 | `testAccessibilityAudit` | Xcode's audit of the Garage, Add Vehicle and vehicle form screens | Pass after fixing defects 7–9, 11 and 12 (defects 13–14 open) |
 
 The UI tests use a separate test account. Its email and password come from environment variables, so they are never committed:
@@ -88,7 +88,7 @@ xcodebuild test -project src/MaintenanceTracker/MaintenanceTracker.xcodeproj \
   -only-testing:MaintenanceTrackerUITests
 ```
 
-**About the NFR2 number:** it's measured from when the app is on screen until the Garage shows its vehicles (three database queries run at the same time). Starting the app process in the simulator took 2.5–8 seconds on the development Mac; that time belongs to iOS and the simulator, not the app, so it is recorded separately. When the simulator was overloaded, one run measured 3.16 s, so results should be taken on a freshly started simulator or a real device.
+**About the NFR7 number:** it's measured from when the app is on screen until the Garage shows its vehicles (three database queries run at the same time). Starting the app process in the simulator took 2.5–8 seconds on the development Mac; that time belongs to iOS and the simulator, not the app, so it is recorded separately. When the simulator was overloaded, one run measured 3.16 s, so results should be taken on a freshly started simulator or a real device.
 
 **Accessibility audit exceptions.** The audit skips these, each explained in the test code:
 - Apple's search bar is reported as possibly clipping text at the largest sizes.
@@ -148,7 +148,7 @@ Testing found real problems. Each was fixed and re-tested unless noted.
 - ☐ Move a reading past a reminder and see it turn Overdue
 
 **Device and accessibility**
-- ☐ Run on a real iPhone
+- ✅ Run on a real iPhone
 - ☐ Dark mode and the largest text size on Garage, vehicle detail and Log Service
 - ☐ VoiceOver can reach and name every button on Garage and Log Service
 

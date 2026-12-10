@@ -11,35 +11,39 @@ title: Vehicle & Boat Maintenance Tracker
 
 ## Project Overview
 
-The Vehicle & Boat Maintenance Tracker is a web application
-I'm planning to build that helps people keep track of
-maintenance for their cars, trucks, boats, and other vehicles.
+LogBook, the Vehicle & Boat Maintenance Tracker, is a native iOS app that helps people keep track of maintenance for their cars, trucks, motorcycles, and boats.
 
-The application will let users add their vehicles, record
-maintenance and repairs, track costs, and see when upcoming
-maintenance is needed.
+Users add their vehicles, log maintenance and repairs with dates, costs, and notes, and set reminders that are due by date, mileage, or engine hours, whichever comes first. The app shows what is upcoming or overdue, sends a notification before service is due, and keeps everything synced across the user's devices.
 
-The goal is to make it easier to keep everything organized
-in one place instead of trying to remember when something
-was last serviced.
+The goal is to keep everything organized in one place instead of relying on paper receipts and memory to know when something was last serviced.
 
-## Planned Features
+## Features
 
-- Add and manage cars, trucks, boats, and other vehicles
-- Track mileage and engine hours
-- Record maintenance and repair history
-- Store maintenance costs and notes
-- Schedule upcoming maintenance
-- View maintenance history for each vehicle
+- Create an account and sign in; data syncs across devices
+- Add and manage cars, trucks, SUVs, motorcycles, boats, and other vehicles
+- Track mileage, kilometers, or engine hours
+- Attach a trailer to a boat, with its own service history
+- Log maintenance with dates, costs, and notes, grouped by year with yearly totals
+- Set one-time or repeating reminders by date, mileage, or engine hours
+- Mark maintenance complete, which logs the service and schedules the next one
+- Get notifications before maintenance is due
+- View saved data offline, and export everything to spreadsheet (CSV) files
+
+## Technologies
+
+- **App:** Swift and SwiftUI for iOS 26 (iPhone and iPad)
+- **Backend:** Supabase for sign-in, the Postgres database, and photo storage
+- **Testing:** Swift Testing, XCTest UI tests, SQL database checks, and GitHub Actions
 
 ## Project Documentation
 
-Below are the documents and diagrams I've created
-throughout the project.
+Below are the documents and diagrams I've created throughout the project.
 
 ### Requirements
 
-- [Software Requirements Specification](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/software_requirements_specification.md)
+- [Final Software Requirements Specification](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/software_requirements_specification_final.md)
+- [Midterm Software Requirements Specification](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/software_requirements_specification.md)
+- [Project Proposal](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/proposal-template.md)
 
 ### Use Case Diagrams
 
@@ -54,18 +58,22 @@ throughout the project.
 ### Structural Modeling
 
 - [Vehicle CRC Card](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/CRC%20Card%20-%20Vehicle.png)
-- [Vehicle & Boat Maintenance Tracker Class Diagram](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+- [Class Diagram](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+
+### Implementation and Testing
+
+- [Installation and Run Instructions](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/README.md)
+- [Source Code](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/tree/main/src/MaintenanceTracker)
+- [Database Schema and Security Rules](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/tree/main/supabase/migrations)
+- [Test Plan and Results](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/testing.md)
+
+### Meeting Minutes
+
+- [Meeting Minutes](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/tree/main/meetings)
 
 ## Project Status
 
-The project is currently in the planning and analysis stage.
-
-So far, I've worked on gathering requirements, creating
-use case diagrams, activity diagrams, a CRC card, and a
-rough class diagram.
-
-These models will help guide the development of the
-application as the project moves forward.
+The app is complete. It runs on iPhone and iPad, and it has been tested in the simulator and on a real iPhone. The final requirements, change management plan, and traceability between requirements and diagrams are in the final Software Requirements Specification.
 
 ## GitHub Repository
 
