@@ -201,12 +201,18 @@ This section links each software artifact created during the semester to the req
 
 ## Class Diagram Traceability
 
+The [final class and object diagrams](Class%20and%20Object%20Diagrams.pdf) model the classes as they were built. The earlier [midterm class diagram](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) and [CRC card](CRC%20Card%20-%20Vehicle.png) are included because the User class appears only there.
+
 | Artifact Name | Requirement ID |
 | :-------------: | :----------: |
-| [classUser](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) | FR1, FR2, FR3, FR4, FR5, FR6, NFR12, NFR13, NFR14 |
-| [classVehicle](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) | FR7, FR8, FR9, FR11, FR12, FR13, FR14, FR15, NFR19 |
-| [classMaintenanceRecord](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) | FR16, FR17, FR18, FR19, FR20, FR21 |
-| [classMaintenanceReminder](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) | FR23, FR24, FR25, FR26, FR27, FR30, NFR9 |
+| [classVehicle](Class%20and%20Object%20Diagrams.pdf) | FR7, FR8, FR9, FR11, FR12, FR13, FR14, FR15, NFR19 |
+| [classMaintenanceRecord](Class%20and%20Object%20Diagrams.pdf) | FR16, FR17, FR18, FR19, FR20, FR21 |
+| [classMaintenanceReminder](Class%20and%20Object%20Diagrams.pdf) | FR23, FR24, FR25, FR26, FR27, FR30, NFR9 |
+| [classGarageStore](Class%20and%20Object%20Diagrams.pdf) | FR10, FR16, FR19, FR20, FR26, FR28, FR29, NFR7, NFR18 |
+| [classSessionStore](Class%20and%20Object%20Diagrams.pdf) | FR3, FR5, NFR13 |
+| [classVehicleRepository](Class%20and%20Object%20Diagrams.pdf) | FR13, NFR14 |
+| [objectDiagram](Class%20and%20Object%20Diagrams.pdf) | FR8, FR10, FR16, FR23, FR26, NFR13, NFR14 |
+| [classUser (midterm class diagram)](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png) | FR1, FR2, FR3, FR4, FR5, FR6, NFR12, NFR13, NFR14 |
 | [crcVehicle](CRC%20Card%20-%20Vehicle.png) | FR7, FR8, FR13, FR18, FR19, FR25 |
 
 ## Activity Diagram Traceability
@@ -251,7 +257,8 @@ This section links to every artifact created for the project, from the first pro
 **Structural modeling**
 
 * [CRC Card: Vehicle](CRC%20Card%20-%20Vehicle.png)
-* [Class Diagram](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+* [Midterm Class Diagram](Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+* [Final Class and Object Diagrams, with Method Contracts](Class%20and%20Object%20Diagrams.pdf)
 
 **Implementation and testing**
 

@@ -58,7 +58,8 @@ Below are the documents and diagrams I've created throughout the project.
 ### Structural Modeling
 
 - [Vehicle CRC Card](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/CRC%20Card%20-%20Vehicle.png)
-- [Class Diagram](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+- [Midterm Class Diagram](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/Vehicle%20%26%20Boat%20Maintenance%20Tracker.png)
+- [Final Class and Object Diagrams, with Method Contracts](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/blob/main/docs/Class%20and%20Object%20Diagrams.pdf)
 
 ### Implementation and Testing
 
