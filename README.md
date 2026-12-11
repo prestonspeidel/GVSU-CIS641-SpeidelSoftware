@@ -12,14 +12,14 @@ These screenshots were taken on an iPhone running the app in dark mode.
   <tr>
     <td align="center"><img src="docs/screenshots/garage.png" width="200" alt="Garage"><br><b>Garage</b><br>Every vehicle and boat, with filters and a status pill for maintenance that's coming up</td>
     <td align="center"><img src="docs/screenshots/info.png" width="200" alt="Boat details"><br><b>Boat Details</b><br>Engine hours, money spent this year, the attached trailer, and upcoming reminders</td>
-    <td align="center"><img src="docs/screenshots/info-page.jpeg" width="200" alt="Vehicle info"><br><b>Vehicle Info</b><br>A car's odometer reading and details</td>
-    <td align="center"><img src="docs/screenshots/boat-trailer.jpeg" width="200" alt="Trailer"><br><b>Trailer</b><br>A boat's trailer, with its own history and date-based reminders</td>
+    <td align="center"><img src="docs/screenshots/info-page.png" width="200" alt="Vehicle info"><br><b>Vehicle Info</b><br>A car's odometer reading and details</td>
+    <td align="center"><img src="docs/screenshots/boat-trailer.png" width="200" alt="Trailer"><br><b>Trailer</b><br>A boat's trailer, with its own history and date-based reminders</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/log-service.jpeg" width="200" alt="Log Service"><br><b>Log Service</b><br>Logging maintenance, with suggested titles from past services</td>
-    <td align="center"><img src="docs/screenshots/add-reminder.jpeg" width="200" alt="Add Reminder"><br><b>Add Reminder</b><br>Due by date, engine hours, or both, with an optional repeat</td>
-    <td align="center"><img src="docs/screenshots/upcoming.jpeg" width="200" alt="Upcoming"><br><b>Upcoming</b><br>Open reminders across all vehicles, grouped by status</td>
-    <td align="center"><img src="docs/screenshots/settings.jpeg" width="200" alt="Settings"><br><b>Settings</b><br>Notifications, data export, and account options</td>
+    <td align="center"><img src="docs/screenshots/log-service.png" width="200" alt="Log Service"><br><b>Log Service</b><br>Logging maintenance, with suggested titles from past services</td>
+    <td align="center"><img src="docs/screenshots/add-reminder.png" width="200" alt="Add Reminder"><br><b>Add Reminder</b><br>Due by date, engine hours, or both, with an optional repeat</td>
+    <td align="center"><img src="docs/screenshots/upcoming.png" width="200" alt="Upcoming"><br><b>Upcoming</b><br>Open reminders across all vehicles, grouped by status</td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="200" alt="Settings"><br><b>Settings</b><br>Notifications, data export, and account options</td>
   </tr>
 </table>
 

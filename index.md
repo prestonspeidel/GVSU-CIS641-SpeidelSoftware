@@ -23,14 +23,14 @@ The goal is to keep everything organized in one place instead of relying on pape
   <tr>
     <td align="center"><img src="docs/screenshots/garage.png" width="180" alt="Garage"><br>Garage</td>
     <td align="center"><img src="docs/screenshots/info.png" width="180" alt="Boat details"><br>Boat Details</td>
-    <td align="center"><img src="docs/screenshots/info-page.jpeg" width="180" alt="Vehicle info"><br>Vehicle Info</td>
-    <td align="center"><img src="docs/screenshots/boat-trailer.jpeg" width="180" alt="Trailer"><br>Trailer</td>
+    <td align="center"><img src="docs/screenshots/info-page.png" width="180" alt="Vehicle info"><br>Vehicle Info</td>
+    <td align="center"><img src="docs/screenshots/boat-trailer.png" width="180" alt="Trailer"><br>Trailer</td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/log-service.jpeg" width="180" alt="Log Service"><br>Log Service</td>
-    <td align="center"><img src="docs/screenshots/add-reminder.jpeg" width="180" alt="Add Reminder"><br>Add Reminder</td>
-    <td align="center"><img src="docs/screenshots/upcoming.jpeg" width="180" alt="Upcoming"><br>Upcoming</td>
-    <td align="center"><img src="docs/screenshots/settings.jpeg" width="180" alt="Settings"><br>Settings</td>
+    <td align="center"><img src="docs/screenshots/log-service.png" width="180" alt="Log Service"><br>Log Service</td>
+    <td align="center"><img src="docs/screenshots/add-reminder.png" width="180" alt="Add Reminder"><br>Add Reminder</td>
+    <td align="center"><img src="docs/screenshots/upcoming.png" width="180" alt="Upcoming"><br>Upcoming</td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="180" alt="Settings"><br>Settings</td>
   </tr>
 </table>
 
