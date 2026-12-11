@@ -4,6 +4,25 @@ LogBook (the Vehicle & Boat Maintenance Tracker) is a native iOS app, built with
 
 **Project website:** [prestonspeidel.github.io/GVSU-CIS641-SpeidelSoftware](https://prestonspeidel.github.io/GVSU-CIS641-SpeidelSoftware/)
 
+## Screenshots
+
+These screenshots were taken on an iPhone running the app in dark mode.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/garage.png" width="200" alt="Garage"><br><b>Garage</b><br>Every vehicle and boat, with filters and a status pill for maintenance that's coming up</td>
+    <td align="center"><img src="docs/screenshots/info.png" width="200" alt="Boat details"><br><b>Boat Details</b><br>Engine hours, money spent this year, the attached trailer, and upcoming reminders</td>
+    <td align="center"><img src="docs/screenshots/info-page.jpeg" width="200" alt="Vehicle info"><br><b>Vehicle Info</b><br>A car's odometer reading and details</td>
+    <td align="center"><img src="docs/screenshots/boat-trailer.jpeg" width="200" alt="Trailer"><br><b>Trailer</b><br>A boat's trailer, with its own history and date-based reminders</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/log-service.jpeg" width="200" alt="Log Service"><br><b>Log Service</b><br>Logging maintenance, with suggested titles from past services</td>
+    <td align="center"><img src="docs/screenshots/add-reminder.jpeg" width="200" alt="Add Reminder"><br><b>Add Reminder</b><br>Due by date, engine hours, or both, with an optional repeat</td>
+    <td align="center"><img src="docs/screenshots/upcoming.jpeg" width="200" alt="Upcoming"><br><b>Upcoming</b><br>Open reminders across all vehicles, grouped by status</td>
+    <td align="center"><img src="docs/screenshots/settings.jpeg" width="200" alt="Settings"><br><b>Settings</b><br>Notifications, data export, and account options</td>
+  </tr>
+</table>
+
 ## Team Members and Roles
 
 * [Preston Speidel](https://github.com/prestonspeidel) — developer (requirements, design, implementation, and testing)
