@@ -70,7 +70,7 @@ Below are the documents and diagrams I've created throughout the project.
 
 ### Meeting Minutes
 
-- [Meeting Minutes](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/tree/main/meetings)
+- [Weekly Progress Notes (Meeting Minutes)](https://github.com/prestonspeidel/GVSU-CIS641-SpeidelSoftware/tree/main/meetings)
 
 ## Project Status
 

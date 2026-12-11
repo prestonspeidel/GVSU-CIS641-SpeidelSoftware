@@ -1,26 +1,11 @@
-# CIS641 Meeting Instructions
+# Weekly Progress Notes
 
-Hold a team meeting at least once a week in some format.  Copy the following template below into a new document, naming it GVSU-CIS641-TEAMNAME-YYYY-MM-DD (replacing TEAMNAME with your team's name and the appropriate date fields).  Commit it to this folder, ensuring it is up by each Tuesday by 11:59pm.  There should be a unique document for each meeting held.
+Speidel Software is an individual project, so no team meetings were held. These notes record what was worked on each week instead, using the course's meeting minutes template.
 
-## Meeting minutes template
-
-Team name:
-
-Members present:
-
-Date:
-
-Time:
-
-Discussion points: 
-
-*
-*
-*
-
-Goals for next week (include responsibilities)
-
-*
-*
-*
-
+* [Week of September 21, 2026](GVSU-CIS641-SpeidelSoftware-2026-09-21.md): project proposal
+* [Week of October 12, 2026](GVSU-CIS641-SpeidelSoftware-2026-10-12.md): midterm SRS and diagrams
+* [Week of October 26, 2026](GVSU-CIS641-SpeidelSoftware-2026-10-26.md): platform, backend, and UI mockups
+* [Week of November 9, 2026](GVSU-CIS641-SpeidelSoftware-2026-11-09.md): database and build planning
+* [Week of November 23, 2026](GVSU-CIS641-SpeidelSoftware-2026-11-23.md): building the app and testing
+* [Week of November 30, 2026](GVSU-CIS641-SpeidelSoftware-2026-11-30.md): notifications, offline viewing, and Settings
+* [Week of December 7, 2026](GVSU-CIS641-SpeidelSoftware-2026-12-07.md): final SRS, diagrams, and documentation
