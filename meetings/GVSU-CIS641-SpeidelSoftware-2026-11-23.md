@@ -39,7 +39,7 @@ This week I built the core of the app, following the build order planned earlier
 
 **Testing**
 
-* Added unit tests for the app's rules, UI tests that run the main user flows, and GitHub Actions to run the tests on every push.
+* Added unit tests for the app's rules, UI tests that run the main user flows, and GitHub Actions to run the database checks on every push.
 * Ran Xcode's accessibility audit, fixed the contrast, text size, and tap-size problems it found, and wrote the test plan and results.
 
 ## Problems and solutions

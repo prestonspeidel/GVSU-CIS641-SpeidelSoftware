@@ -125,7 +125,7 @@ Since the midterm, the app moved from a planned web app to a native iOS app, and
 | NFR20 | When the server cannot be reached, the app shall keep showing the user's saved data with an offline banner, and shall explain that changes need a connection instead of opening edit forms. |
 | NFR21 | If a vehicle's photo fails to upload, the app shall still save the vehicle and tell the user that the photo was not saved. |
 | NFR22 | The app shall show errors as short, plain-language messages, such as "Can't connect. Check your connection and try again." |
-| NFR23 | Automated unit tests and database checks shall run on every push and pull request to GitHub. |
+| NFR23 | The automated database checks shall run on GitHub for every push and pull request, and all unit tests shall pass in Xcode before changes are committed. |
 
 # Change Management Plan
 
@@ -169,7 +169,7 @@ Problems will come up after launch, so there is a clear path from reporting an i
   - **Critical** (data loss, cannot sign in, or one user can see another's data): fixed and released within 24 hours.
   - **High** (a main task such as logging a service does not work): fixed in the next weekly release.
   - **Normal** (confusing wording or a minor display problem): scheduled into an upcoming release.
-- **Fixing and testing.** Each fix is made on its own branch and includes a test that reproduces the problem when one can be written. GitHub Actions runs the unit tests and database checks on every push, and a fix is merged only after all checks pass (NFR23), so fixing one problem does not bring back an old one.
+- **Fixing and testing.** Each fix is made on its own branch and includes a test that reproduces the problem when one can be written. The unit tests are run in Xcode before each fix is committed, GitHub Actions runs the database checks on every push, and a fix is merged only after all tests pass (NFR23), so fixing one problem does not bring back an old one.
 - **Releasing.** Fixes are released to the champions through TestFlight first, then to everyone. Each release includes short release notes in plain language, such as "Fixed: trailer reminders now show on the boat's Garage card."
 - **Closing the loop.** The person who reported an issue is told when it is fixed. Patterns in the reports, such as several people struggling with the same screen, are treated as usability problems and become new or revised requirements.
 

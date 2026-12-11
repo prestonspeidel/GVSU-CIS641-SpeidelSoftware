@@ -120,7 +120,7 @@ supabase start
 psql "postgresql://postgres:postgres@127.0.0.1:55322/postgres" -v ON_ERROR_STOP=1 -f supabase/tests/database_checks.sql
 ```
 
-Unit tests and database checks also run automatically on GitHub for every push and pull request. See the [test plan and results](docs/testing.md) for details.
+The database checks also run automatically on GitHub for every push and pull request. See the [test plan and results](docs/testing.md) for details.
 
 ## Repository Layout
 

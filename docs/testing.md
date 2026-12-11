@@ -20,7 +20,7 @@ This document covers both sides of quality checking from the course:
 | UI | XCTest | Full user flows on the simulator against the real Supabase project, NFR7 timing, accessibility audit | 3 tests | See §4 |
 | Manual | Checklist (§6) | Things that are hard to automate: notifications, real device, VoiceOver | — | In progress |
 
-Unit tests and database checks run automatically on GitHub for every push and pull request (`.github/workflows/tests.yml`).
+The database checks run automatically on GitHub for every push and pull request (`.github/workflows/tests.yml`). The unit tests and UI tests are run in Xcode before changes are committed.
 
 ---
 
